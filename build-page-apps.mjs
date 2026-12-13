@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import withMathPrep from './math-prep/build.cjs';
 import navigation from './shared/portal-navigation.cjs';
 
 const { withPortalNavigation } = navigation;
@@ -71,7 +72,7 @@ function buildMath() {
   return fragment;
 }
 
-const mathFragment = withPortalNavigation(buildMath(), 'matematicka-pustolovina');
+const mathFragment = withPortalNavigation(withMathPrep(buildMath(), read), 'matematicka-pustolovina');
 write('matematicka-pustolovina.html', mathFragment);
 
 // Mislim i otkrivam: remove the large embedded owl bitmap, keep the full

@@ -374,7 +374,7 @@ html:has(.portal-header) { scroll-padding-top: 90px; }
   }
   function home() {
     const resume = session ? `<section class="resume"><p><strong>${session.solved.every(Boolean) ? 'Tvoja posljednja vježba' : 'Tvoja vježba te čeka'}</strong>${E.levels.find(l => l.id === session.level).name} · ${session.solved.filter(Boolean).length} od 12 riješeno</p><button class="secondary" data-action="resume">${session.solved.every(Boolean) ? 'Pogledaj rezultat' : 'Nastavi vježbu'}</button></section>` : '';
-    main.innerHTML = `<section class="hero"><div><h1>Spremna za novu pustolovinu?</h1><p>Odaberi težinu i kreni vježbati.</p></div>${owl('hero-owl')}</section><section class="levels" aria-label="Odaberi težinu">${E.levels.map(l => `<article class="level-card ${l.id}"><span class="level-emoji" aria-hidden="true">${l.id === 'easy' ? '🌱' : l.id === 'medium' ? '🧩' : '🚀'}</span><h2>${l.name}</h2><p>${l.subtitle}</p><div class="level-example" aria-hidden="true">${l.example}</div><button type="button" class="primary" data-action="level" data-level="${l.id}">${l.action}</button></article>`).join('')}</section>${resume}`;
+    main.innerHTML = `<section class="hero"><div><h1>Spremna za novu pustolovinu?</h1><p>Odaberi težinu i kreni vježbati.</p></div>${owl('hero-owl')}</section><!--prep-home--><section class="mp-entry"><div class="mp-book" aria-hidden="true">🎯</div><div><strong>Priprema za test</strong><span>Zbrajanje i oduzimanje do 100</span></div><button type="button" data-mp="open">Otvori pripremu →</button></section><!--/prep-home--><section class="levels" aria-label="Odaberi težinu">${E.levels.map(l => `<article class="level-card ${l.id}"><span class="level-emoji" aria-hidden="true">${l.id === 'easy' ? '🌱' : l.id === 'medium' ? '🧩' : '🚀'}</span><h2>${l.name}</h2><p>${l.subtitle}</p><div class="level-example" aria-hidden="true">${l.example}</div><button type="button" class="primary" data-action="level" data-level="${l.id}">${l.action}</button></article>`).join('')}</section>${resume}`;
   }
   function topics() {
     main.innerHTML = `${top('Težina', 'home')}<h1 class="page-title">Što danas vježbamo?</h1><section class="topics" aria-label="Odaberi područje">${E.topics.map((t, i) => `<button class="topic-button" data-action="topic" data-topic="${i}"><span class="topic-icon">${icons[i]}</span><strong>${t.name}</strong><small>${t.description}</small></button>`).join('')}</section><div class="mix-action"><button class="primary" data-action="topic" data-topic="-1">Pomiješaj sve · 12 zadataka</button></div>`;
@@ -529,5 +529,1044 @@ html:has(.portal-header) { scroll-padding-top: 90px; }
   load(); render();
 })();
 </script>
+<!--prep-module--><style>.mp-entry,.mp-entry button,.mp,.mp button,.mp input,.mp select{font-family:ui-rounded,"Trebuchet MS",Arial,sans-serif}
+.mp-entry{display:flex;align-items:center;gap:18px;padding:20px 24px;margin:0 0 24px;border-radius:22px;background:#1f514b;color:white;position:relative;overflow:hidden}
+.mp-entry strong,.mp-entry span{display:block}
+.mp-entry strong{font-size:clamp(23px,3vw,29px);line-height:1.2}
+.mp-entry span{margin-top:5px;font-size:18px;color:#edfff8}
+.mp-entry .mp-book{font-size:34px;background:#e6fbdd;border-radius:18px;padding:10px 12px;transform:rotate(-5deg);line-height:1.15}
+.mp-entry button{margin-left:auto;background:#ffe08c;color:#292344;font-weight:bold;font-size:19px;border-radius:14px;min-height:52px;padding:12px 22px}
+.mp-entry button:hover{background:#ffedbb}
+.mp{max-width:900px;margin:0 auto;color:#182338;font-size:18px;line-height:1.45}
+.mp button,.mp select,.mp input{font-weight:bold;max-width:100%}
+.mp button{line-height:1.3}
+.mp h1{font-size:clamp(26px,4vw,36px);line-height:1.2}
+.mp h2{font-size:22px}
+.mp p{line-height:1.5}
+.mp [data-mp]:focus-visible,.mp select:focus-visible,.mp-entry button:focus-visible{outline:3px solid #155065;outline-offset:3px}
+.mp-entry button:focus-visible{outline-color:#fff}
+.mp .primary{background:#49368c;color:#fff;border-color:#49368c}
+.mp .primary:hover{background:#37246e}
+.mp .primary,.mp .secondary{font-size:18px;min-height:50px;padding:11px 19px}
+.mp-head,.mp-footer,.mp-row,.mp-link{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mp-head{margin:0 0 15px;color:#423465;font-weight:bold;font-size:16px}
+.mp-levels{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.mp-level{flex:1 1 152px;min-height:49px;padding:10px;font-size:17px;color:#49367c;border:2px solid #c0b9de;background:#fff;border-radius:14px}
+.mp-level[aria-pressed=true]{color:white;background:#49368c;border-color:#49368c}
+.mp-options,.mp-areas,.mp-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:18px}
+.mp-mode,.mp-topic{display:flex;align-items:center;gap:16px;padding:22px;min-height:134px;border-radius:20px;color:#19283b;text-align:left;background:#e1f4eb;border:2px solid transparent;font-size:22px}
+.mp-mode:not(:disabled):hover,.mp-topic:hover,.mp-link:hover{border-color:#64539b}
+.mp-kind-mix{background:#eee9ff}
+.mp-kind-exam{background:#fff0d4}
+.mp-kind-retry{background:#e2f1ff}
+.mp-mode:disabled{background:#f2f3f5;color:#465267}
+.mp-icon,.mp-topic>span:first-child{width:56px;height:56px;display:grid;place-items:center;flex:none;font-size:31px;background:#ffffffe6;border-radius:16px}
+.mp small{display:block;margin-top:6px;color:#384660;font-weight:500;line-height:1.4;font-size:16px}
+.mp-areas{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mp-topic{min-height:96px;font-size:18px;border:1px solid #c7bde4;padding:14px;gap:12px;background:white}
+.mp-topic>span:first-child{background:#eee9ff;width:45px;height:45px;border-radius:12px;color:#49368c;font-size:21px}
+.mp-resume{margin:0 0 20px}
+.mp-resume h2{margin-bottom:10px}
+.mp-link{font-size:17px;width:100%;text-align:left;color:#352660;background:#f4f1fd;padding:14px;border:1px solid #cec3e8;border-radius:12px}
+.mp-link+.mp-link{margin-top:6px}
+.mp-overview .mp-link{margin:0}
+.mp-footer{margin:22px 0 4px;justify-content:flex-end}
+.mp-sub{color:#44317b;font-weight:bold;font-size:16px;margin-bottom:8px}
+.mp-progress,.mp-breakdown progress{appearance:none;display:block;width:100%;height:9px;border:none;border-radius:10px;overflow:hidden;background:#e4e0ef;accent-color:#6043a2}
+.mp progress::-webkit-progress-bar{background:#e4e0ef}
+.mp progress::-webkit-progress-value{background:#6043a2}
+.mp progress::-moz-progress-bar{background:#6043a2}
+.mp-card{padding:26px;margin:19px 0;background:#faf9ff;border:1px solid #c9c1df;border-radius:22px}
+.mp-card h1{font-size:clamp(24px,3.8vw,31px)}
+.mp-story,.mp-copy{margin:16px 0;font-size:20px}
+.mp-instruction{font-weight:bold;margin:16px 0;font-size:17px;color:#423566}
+.mp-fields{display:grid;gap:10px;margin-top:20px}
+.mp-row{padding:16px;border-radius:15px;background:white;border:1px solid #ddd7eb;font-size:21px}
+.mp-answer,.mp-equation,.mp-choices,.mp-sequence,.mp-point,.mp-arrow,.mp-comparison,.mp-path,.mp-colors,.mp-patches>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mp-equation,.mp-answer{max-width:100%}
+.mp-box,.mp-equation select{width:74px;min-height:52px;text-align:center;background:#fff;color:#212346;border:2px solid #8976bc;border-radius:11px;font-size:23px;padding:4px}
+.mp-equation select{width:60px}
+.mp input:disabled,.mp select:disabled,.mp button:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.mp-choice,.mp-patch,.mp-brush{font-size:19px;color:#33265e;min-width:55px;min-height:51px;background:#fff;border:2px solid #9786c3;border-radius:12px;padding:9px 14px}
+.mp-choice[aria-pressed=true]{background:#4b348d;color:white;border-color:#4b348d}
+.mp-truth .mp-choice[aria-pressed=true][data-n="0"]{background:#186144;border-color:#186144}
+.mp-truth .mp-choice[aria-pressed=true][data-n="1"]{background:#93450e;border-color:#93450e}
+.mp-sequence,.mp-comparison,.mp-path{justify-content:center;gap:12px;background:#fff;border-radius:14px;padding:22px 12px;font-size:23px;font-weight:bold}
+.mp-sequence>span,.mp-point,.mp-arrow{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex-wrap:nowrap}
+.mp-point{position:relative}
+.mp-point b{padding:8px 13px;background:#e4f5ea;border-radius:12px}
+.mp-arrow{color:#463278;font-size:19px}
+.mp-grid{width:260px;max-width:100%;margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.mp-grid b{display:grid;place-items:center;background:#ffe6a3;border-radius:12px;font-size:24px}
+.mp-table{border-spacing:4px;width:100%;table-layout:fixed;text-align:center;font-size:21px}
+.mp-table th,.mp-table td{padding:10px 4px;background:white;border:1px solid #c6bfe0;border-radius:10px}
+.mp-table th{width:32%;font-size:17px;background:#ece7fb;overflow-wrap:anywhere}
+.mp-mark,.mp-review span{display:inline-flex;justify-content:center;align-items:center;border-radius:10px;font-size:17px;font-weight:bold;padding:5px 9px}
+.mp-message{margin-right:auto;outline:none!important;font-weight:bold;color:#713d12}
+.mp-message:not(:empty){padding:10px 14px;border-radius:10px;background:#ffeddb}
+.mp .mp-pass,.mp-message.mp-pass:not(:empty){color:#144d36;background:#d7f6e5}
+.mp .mp-fail{color:#73320c;background:#ffead6}
+.mp-message.mp-pass:not(:empty){animation:mp-pop .32s ease-out}
+@keyframes mp-pop{0%{transform:scale(.88)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.mp-nav,.mp-review{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 22px}
+.mp-nav button{background:#fff;color:#43356d;border:1px solid #aea2ce;border-radius:11px;min-width:45px;min-height:45px;font-size:17px}
+.mp-nav .mp-done{background:#e6dffa;border-color:#6e5c9e}
+.mp-nav [aria-current=step]{box-shadow:0 0 0 2px #402778 inset}
+.mp-score{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin:22px 0;padding:16px 24px;background:#dcf4ea;border-radius:16px;color:#194637;font-weight:bold}
+.mp-score strong{font-size:36px}
+.mp-breakdown>div{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px 0}
+.mp-breakdown progress{grid-column:1/-1}
+.mp-colors{justify-content:center}
+.mp-brush{display:flex;align-items:center;gap:7px;font-size:16px}
+.mp-brush i{width:22px;height:22px;border-radius:50%;border:1px solid #45415c}
+.mp-brush[aria-pressed=true]{box-shadow:inset 0 0 0 2px #3f2975;border-color:#3f2975}
+.mp-art{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:20px}
+.mp-picture{display:block;width:100%;max-width:420px;margin:auto}
+.mp-zone{cursor:pointer}
+.mp-zone rect{transition:fill .16s ease}
+.mp-patches{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mp-patch{flex:1;padding:8px 5px;color:#202942;font-size:17px}
+@media(max-width:800px){
+ .mp-areas{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mp-mode{padding:16px;font-size:20px;gap:12px}
+ .mp-art{grid-template-columns:1fr}
+ .mp-entry{padding:18px;gap:12px}
+}
+@media(max-width:600px){
+ .mp-entry{display:grid;grid-template-columns:auto 1fr;padding:16px;margin-bottom:18px;gap:12px}
+ .mp-entry button{grid-column:1/-1;width:100%}
+ .mp-entry span{font-size:16px}
+ .mp-entry .mp-book{font-size:25px;padding:9px}
+ .mp-options,.mp-areas,.mp-overview{grid-template-columns:1fr;gap:10px}
+ .mp-mode,.mp-topic{min-height:80px;padding:14px}
+ .mp-icon{width:44px;height:44px;font-size:26px}
+ .mp-levels{gap:6px;margin:16px 0}
+ .mp-level{flex:1 1 0;min-width:0;font-size:15px;padding:10px 4px}
+ .mp-card{padding:15px 11px;margin:12px 0}
+ .mp-head{font-size:15px;gap:6px;margin-bottom:8px}
+ .mp-head .text-button{font-size:16px}
+ .mp-copy,.mp-story{font-size:18px}
+ .mp-row{padding:12px 8px;gap:9px;font-size:18px}
+ .mp-box,.mp-equation select{width:55px;min-height:48px;font-size:20px}
+ .mp-equation select{width:45px}
+ .mp-equation{gap:4px;font-size:16px}
+ .mp-table{border-spacing:2px;font-size:18px}
+ .mp-table th{width:34%;font-size:14px}
+ .mp-table th,.mp-table td{padding:7px 2px}
+ .mp-comparison{display:grid;grid-template-columns:1fr auto 1fr;padding:13px 6px;gap:7px;font-size:18px;text-align:center}
+ .mp-comparison .mp-choices{flex-direction:column}
+ .mp-choice{min-height:47px;font-size:17px;padding:9px 12px}
+ .mp-colors{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .mp-brush{font-size:14px;padding:8px 4px;justify-content:center;gap:4px}
+ .mp-brush i{width:15px;height:15px;flex-shrink:0}
+ .mp-footer{gap:10px}
+ .mp-footer .primary,.mp-footer .secondary{width:100%}
+ .mp-footer .mp-message{width:100%}
+ .mp-message:empty{display:none}
+ .mp-mark{font-size:15px;padding:4px 6px}
+ .mp-sequence,.mp-path{font-size:20px;gap:10px;padding:12px 6px}
+ .mp-arrow{font-size:16px}
+ .mp-point .mp-choices{gap:3px}
+ .mp-point .mp-choice{min-width:39px;padding:6px}
+}
+@media(max-width:370px){
+ .mp-box{width:47px}
+ .mp-equation select{width:39px}
+ .mp-row{padding:10px 5px}
+ .mp-table th{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.mp-message.mp-pass:not(:empty){animation:none}.mp-zone rect{transition:none}}
+</style>
+<script>(function () {
+'use strict';
+function mathStories() {
+  'use strict';
+  // Each pair describes one situation and asks for a particular quantity.
+  const simple = [
+    ['Na grani je bilo @a ptica. Doletjelo ih je još @b. Koliko ih je sada na grani?', 'Ptica na grani', '+'],
+    ['U škrinji su bila zlatna i srebrna dugmad. Zlatnih je bilo @a, a srebrnih @b. Koliko je ukupno dugmadi?', 'Ukupno dugmadi', '+'],
+    ['Tin ima @a klikera. Mia ima @b klikera više od Tina. Koliko ih ima Mia?', 'Mijini klikeri', '+'],
+    ['Na početku izleta u vlaku je bilo @a putnika. Na stanici je ušlo još @b putnika. Nitko nije izašao. Koliko ih je sada?', 'Putnika u vlaku', '+'],
+    ['Marta je ujutro čitala @a minuta, a navečer još @b minuta. Koliko je minuta čitala taj dan?', 'Minuta čitanja', '+'],
+    ['Na polici je @a slikovnica, a na stolu još @b. Koliko je slikovnica u sobi ako su sve na polici ili stolu?', 'Slikovnica u sobi', '+'],
+    ['U prvoj kutiji je @a keksa. U drugoj je @b keksa manje. Koliko ih je u drugoj kutiji?', 'Keksa u drugoj kutiji', '−'],
+    ['U album stane @a sličica. Zalijepljeno ih je @b. Koliko još sličica stane u album?', 'Praznih mjesta', '−'],
+    ['Dora je uštedjela @a eura. Za knjigu je platila @b eura. Koliko joj je novca ostalo?', 'Preostali iznos u eurima', '−'],
+    ['Na utrci je bilo @a trkača. Ciljem ih je prošlo @b. Koliko ih još treba stići na cilj?', 'Trkača koji još trebaju stići', '−'],
+    ['Marko ima @a bodova, a Ema @b. Za koliko bodova Marko vodi?', 'Prednost u bodovima', '−'],
+    ['U radionici je bilo @a balona. Puklo ih je @b. Koliko je cijelih balona ostalo?', 'Cijelih balona', '−'],
+    ['U vrtu je procvjetalo @a tulipana. Vrtlar je ubrao @b tulipana. Koliko ih još cvate u vrtu?', 'Preostali tulipani', '−'],
+    ['U kazalištu je @a sjedala. Praznih je još @b. Koliko je sjedala zauzeto?', 'Zauzetih sjedala', '−'],
+    ['Na igralištu je bilo @a djece. Kad je stiglo još @b djece, počela je igra. Koliko je djece počelo igrati?', 'Djece na početku igre', '+'],
+    ['U spremniku je @a litara vode. Iva je dolila još @b litara. Koliko je litara sada u spremniku?', 'Litara vode', '+'],
+    ['Iz knjižnice je posuđeno @a knjiga. Vraćeno ih je @b. Koliko ih još treba vratiti?', 'Knjiga za povrat', '−'],
+    ['Na šetnji su djeca pronašla @a žirova i @b kestena. Koliko su plodova skupila?', 'Skupljeni plodovi', '+'],
+    ['Za igru je potrebno @a karata. Na stolu ih je @b. Koliko još karata treba podijeliti?', 'Karata koje nedostaju', '−'],
+    ['Lucija je preplivala @a metara, a Luka @b metara više. Koliko je metara preplivao Luka?', 'Lukin put u metrima', '+']
+  ];
+  const together = [
+    ['Na prvom je stablu @a jabuka. Na drugom ih je @b više.', 'Jabuke na drugom stablu', 'Jabuke na oba stabla', 1],
+    ['Prva je skupina skupila @a čepova. Druga je skupila @b manje.', 'Čepovi druge skupine', 'Svi čepovi', -1],
+    ['Tena je prvi dan pročitala @a stranica, a drugi dan @b više.', 'Stranice drugog dana', 'Stranice obaju dana', 1],
+    ['U prvoj košari je @a kestena, a u drugoj @b manje.', 'Kesteni u drugoj košari', 'Kesteni u obje košare', -1],
+    ['Na jutarnju predstavu došlo je @a gledatelja. Na večernju ih je došlo @b više.', 'Gledatelji navečer', 'Gledatelji ukupno', 1],
+    ['U loncu je @a litara vode. U kanti je @b litara manje.', 'Litara u kanti', 'Litara ukupno', -1],
+    ['Prvi razred ima @a učenika. Drugi razred ima @b učenika više.', 'Učenici drugog razreda', 'Učenici obaju razreda', 1],
+    ['Iris je složila toranj od @a kocaka. Jakov je za svoj toranj upotrijebio @b kocaka manje.', 'Kocke u Jakovljevu tornju', 'Kocke u oba tornja', -1]
+  ];
+  const changes = [
+    ['U kasici je @a eura. Petra je potrošila @b eura na knjigu i @c eura na bojice.', 'Potrošeno eura', 'Preostalo eura'],
+    ['Za priredbu je pripremljeno @a ulaznica. Ujutro je prodano @b, a popodne @c.', 'Prodanih ulaznica', 'Neprodanih ulaznica'],
+    ['U vrećici je bilo @a bombona. Lovro je dao @b bombona sestri i @c bratu.', 'Podijeljenih bombona', 'Preostalih bombona'],
+    ['U školi je bilo @a lopti. Učenici su uzeli @b lopti u dvoranu i @c na igralište.', 'Lopti koje su uzeli', 'Lopti koje su ostale'],
+    ['U knjižari je bilo @a stripova. U petak je prodano @b, a u subotu @c.', 'Prodanih stripova', 'Preostalih stripova'],
+    ['U spremištu je bilo @a kilograma brašna. Kuhar je za kruh potrošio @b kilograma, a za kolače još @c.', 'Potrošeno kilograma', 'Preostalo kilograma'],
+    ['Za mozaik je bilo pripremljeno @a kamenčića. Ana je uzela @b, a Mia @c.', 'Kamenčići koje su uzele', 'Kamenčići koji su ostali'],
+    ['Izletnici su planirali prijeći @a kilometara. Prvi su dan prešli @b, a drugi @c.', 'Prijeđeni kilometri', 'Preostali kilometri']
+  ];
+  const chains = [
+    ['U tramvaju je @a putnika. Na prvoj postaji izašlo ih je @b, a ušlo @c. Na drugoj je ušlo još @d. Nitko nije izašao.', 'Putnici poslije prve postaje', 'Putnici poslije druge postaje'],
+    ['U kutiji je @a bojica. Mia uzme @b bojica i vrati @c. Zatim učiteljica doda još @d novih bojica.', 'Bojice nakon što Mia vrati dio', 'Bojice na kraju'],
+    ['U igri imaš @a bodova. U prvom krugu izgubiš @b bodova pa osvojiš @c. U drugom osvojiš još @d.', 'Bodovi nakon prvog kruga', 'Bodovi na kraju'],
+    ['U parku je @a golubova. Odletjelo ih je @b pa doletjelo @c. Nakon toga doletjelo ih je još @d.', 'Golubovi prije zadnjeg dolaska', 'Golubovi na kraju']
+  ];
+  return { simple, together, changes, chains };
+}
+
+function createMathPrep() {
+  'use strict';
+  const stories = mathStories();
+  const topics = ['Zbrajanje i oduzimanje', 'Računanje s tri broja', 'Zagrade', 'Usporedi izraze',
+    'Točno ili netočno', 'Brojevni nizovi', 'Računske staze', 'Tablice i nepoznati brojevi',
+    'Matematički pojmovi', 'Kratke priče', 'Priče u više koraka', 'Mozgalice i bojanje'];
+  const levels = ['Lagani zadaci', 'Teži zadaci', 'Teški zadaci'];
+  const modes = { area: 'Vježbaj po područjima', mix: 'Pomiješaj zadatke', exam: 'Probni test', retry: 'Ponovi pogreške' };
+  const testPlan = [0,0,0,1,2,3,4,5,6,7,7,8,9,9,10,10,10,10,11,11];
+  const artNames = ['Kornjača', 'Leptir', 'Jednorog', 'Dupin', 'Sova', 'Dvorac'];
+  const colors = ['Plava', 'Žuta', 'Zelena', 'Ružičasta'];
+  function dice(seed) {
+    let n = seed >>> 0;
+    function int(a,b) {
+      n = (Math.imul(n,1664525) + 1013904223) >>> 0;
+      return a + Math.floor(n / 4294967296 * (b-a+1));
+    }
+    function shuffle(list) {
+      const out = list.slice();
+      for (let i=out.length-1;i>0;i--) {
+        const j=int(0,i);
+        [out[i],out[j]]=[out[j],out[i]];
+      }
+      return out;
+    }
+    return { int, shuffle, pick: list => list[int(0,list.length-1)] };
+  }
+  const range = n => Array.from({length:n}, (_,i)=>i);
+  const number = (label,value) => ({label, value});
+  const select = (label,value,options) => ({label,value,options});
+  const compare = (a,b) => a===b ? '=' : a>b ? '>' : '<';
+  const ones = [5,6,7,8,9];
+  const fill = (text,a,b,c,d) => text.replace(/@([abcd])/g, (_,k)=>({a,b,c,d})[k]);
+  function make(topic,level,variant,seed) {
+    const {int,pick,shuffle}=dice(seed);
+    const v=variant, easy=level===0, hard=level===2;
+    const q={topic,level,variant,seed,kind:'normal',title:topics[topic],story:'',fields:[]};
+    const add=(...fields)=>q.fields.push(...fields);
+    function sumStep(label,a,op,b) {
+      const value=op==='+' ? a+b : a-b;
+      if (value<0 || value>100) throw Error('Račun izvan raspona');
+      add({label, value, equation:[a,op,b]});
+      return value;
+    }
+    function pair(plus) {
+      if (easy) {
+        const a=int(1,8)*10, b=int(1,9);
+        if (v%4<2) return plus ? [a,b] : [a+b,b];
+        const unit=int(1,8), step=int(1,9-unit);
+        return plus ? [a+unit,step] : [a+unit+step,step];
+      }
+      const a=int(1,hard?6:8)*10+int(1,9);
+      const b=hard?int(11,Math.min(49,100-a)):int(10-a%10,9);
+      return plus ? [a,b] : [a+b,b];
+    }
+    if(topic===0) {
+      const plus=v%2===0;
+      let [a,b]=pair(plus);
+      if(v%6===4 || v%6===5) {
+        b=int(1,5)*10;
+        a=int(1,Math.floor((100-b)/10))*10;
+        if(!plus) a+=b;
+      }
+      add(number(`${a} ${plus?'+':'−'} ${b} =`,plus?a+b:a-b));
+    }
+    if(topic===1) {
+      const first=v%4<2, second=v%2===0;
+      const b=int(2,easy?8:hard?28:15),c=int(2,easy?8:hard?30:19);
+      const low=(first?0:b)+(second?0:c), high=100-(first?b:0)-(second?c:0);
+      const a=easy?int(2,7)*10+int(0,3):int(Math.max(10,low),high);
+      const x=a+(first?b:-b);
+      add(number(`${a} ${first?'+':'−'} ${b} ${second?'+':'−'} ${c} =`,x+(second?c:-c)));
+    }
+    if(topic===2) {
+      const b=int(4,easy?9:hard?34:18), c=int(1,b-1), a=int(b+c,100);
+      const x=a-(b-c), y=a-b-c;
+      q.title='Najprije izračunaj što je u zagradi.';
+      const duo = [number(`${a} − (${b} − ${c}) =`,x),number(`(${a} − ${b}) − ${c} =`,y)];
+      if(v%3===1) duo[0]=number(`${a} − (${b} + ${c}) =`,y);
+      if(v%3===2) duo[1]=number(`(${a} − ${b}) + ${c} =`,x);
+      add(...shuffle(duo),select('Jesu li rezultati jednaki?',duo[0].value===duo[1].value?'Da':'Ne',['Da','Ne']));
+    }
+    if(topic===3 || topic===4) {
+      q.title=topic===3?'Odaberi znak.':'Označi je li tvrdnja točna.';
+      const limit=easy?8:hard?24:12;
+      const left=int(limit+4,96-limit);
+      const delta=v%3===0?0: (v%3===1?1:-1)*int(1,4);
+      const right=left+delta;
+      function expression(total,plus,step) {
+        return plus?`${total-step} + ${step}`:`${total+step} − ${step}`;
+      }
+      const b=int(1,limit);
+      let lhs=expression(left,v%2===0,b);
+      let rhs=expression(right,v%4<2,b===limit?b-1:b+1);
+      if(easy && delta!==0 && v%2===1) {
+        lhs=`${left+6} − 6`;
+        rhs=`${left+6} − ${6-delta}`;
+      }
+      if(topic===3) {
+        q.compare=[lhs,rhs];
+        add(select('Odaberi znak između računa',compare(left,right),['<','=','>']));
+      } else {
+        const relation=compare(left,right);
+        const symbol=v%2===0?relation:pick(['<','=','>'].filter(x=>x!==relation));
+        if (v%4===0) rhs=String(right);
+        add(select(`${lhs} ${symbol} ${rhs}`,symbol===relation?'Točno':'Netočno',['Točno','Netočno']));
+        q.kind='truth';
+      }
+    }
+    if(topic===5) {
+      const step=easy?pick([2,3,4,5,10]):int(3,hard?11:9);
+      const size=hard?9:easy?6:7;
+      const start=int(0,100-(size-1)*step);
+      q.title='Dovrši brojevni niz.';
+      const blanks=easy?[3,4]:hard?[1,4,5,6]:[3,4,5];
+      const seq=range(size).map(i=>start+(v%2===0?i:size-1-i)*step);
+      q.sequence=seq.map((n,i)=>blanks.includes(i)?null:n);
+      for(const i of blanks) add(number(`Broj na mjestu ${i+1}`,seq[i]));
+    }
+    if(topic===6) {
+      q.title='Dopuni računsku stazu.';
+      const count=easy?4:hard?9:6;
+      let previous=int(1,8)*10;
+      const initial=previous;
+      const unknown=v%4===1, hiddenJump=v%4===2, hiddenSign=v===4;
+      if(unknown) add(number('Početni broj',previous));
+      q.path=[{value:unknown?null:previous}];
+      for(let i=1;i<=count;i++) {
+        const step=easy?pick([2,3,5,10]):int(3,hard?25:12);
+        const direction=previous<step?1:previous+step>100?-1:pick([-1,1]);
+        const next=i===count&&v%4===3&&previous!==initial?initial:previous+step*direction;
+        const sign=next>previous?'+':'−', jump=Math.abs(next-previous);
+        const hideOp=hiddenJump && i===1;
+        const hideSign=hiddenSign&&i===1;
+        const visible=(unknown&&i===1)||hideOp||hideSign;
+        q.path.push({sign:hideSign?null:sign,jump:hideOp?null:jump,value:visible?next:null});
+        if(hideSign) add(select('Znak na prvoj strelici',sign,['+','−']));
+        if(hideOp) add(number('Broj uz znak na prvoj strelici',jump));
+        if(!visible) add(number(`Polje ${i+1}`,next));
+        previous=next;
+      }
+    }
+    if(topic===7) {
+      if(v%3===2) {
+        q.title='Pronađi dva broja.';
+        const gap=int(1,hard?32:15), x=int(1,100-gap);
+        const cells=[x,x+gap];
+        const pool=shuffle(range(100).map(i=>i+1));
+        for(const candidate of pool) {
+          if(cells.length===8) break;
+          if(!cells.some(n=>n===candidate||Math.abs(n-candidate)===gap)) cells.push(candidate);
+        }
+        q.grid=shuffle(cells);
+        q.goal=gap;
+        q.story=`Odaberi dva polja čija je razlika ${gap}.`;
+        add(number('Manji broj',x),number('Veći broj',x+gap));
+      } else {
+        q.title='Dopuni prazna polja u tablici.';
+        const plus=v%2===0;
+        q.table={labels:plus?['1. pribrojnik','2. pribrojnik','Zbroj']:['Umanjenik','Umanjitelj','Razlika'], columns:[]};
+        for(let i=0;i<3;i++) {
+          const [a,b]=pair(plus), values=[a,b,plus?a+b:a-b];
+          const missing=easy?2:(i+v)%3;
+          add(number(`${q.table.labels[missing]}, stupac ${i+1}`,values[missing]));
+          values[missing]=null;
+          q.table.columns.push(values);
+        }
+      }
+    }
+    if(topic===8) {
+      const a=int(30,60),b=int(5,easy?9:25),c=int(2,Math.min(15,a-b));
+      const problems=[
+        [`Zbroj brojeva ${a} i ${b} umanji za ${c}.`,a+b-c],
+        [`Razlici brojeva ${a} i ${b} dodaj ${c}.`,a-b+c],
+        [`Od razlike brojeva ${a} i ${b} oduzmi ${c}.`,a-b-c],
+        [`Koji je broj za ${b} manji od broja ${a}?`,a-b],
+        [`Umanjenik je ${a}, a umanjitelj je najveći jednoznamenkasti broj. Kolika je razlika?`,a-9],
+        [`Umanjenik je najveći dvoznamenkasti broj. Umanjitelj je ${b}. Kolika je razlika?`,99-b],
+        [`Prvi pribrojnik je ${b}. Drugi je za ${c} veći. Koliki je zbroj?`,2*b+c],
+        [`Razlika je ${a}, a umanjitelj ${b}. Koliki je umanjenik?`,a+b],
+        [`Zbroj je ${a}. Prvi pribrojnik je ${b}. Koliki je drugi?`,a-b]
+      ];
+      const byLevel=[[3,4,5,3,4,5,3,4,5],[0,1,2,3,4,5,6,7,8],[6,7,8,2,1,0,6,7,8]];
+      const [story,value]=problems[byLevel[level][v%9]];
+      q.story=story;
+      add(number('Rezultat',value));
+    }
+
+    if(topic===9) {
+      const [story,label,op]=stories.simple[v%stories.simple.length];
+      const b=easy?pick(ones):int(1,hard?3:2)*10+pick(ones);
+      let a=int(1,5)*10+pick([0,...ones]);
+      if(op==='−' && a<=b) a=b+10+int(1,3)*10;
+      q.story=fill(story,a,b);
+      sumStep(label,a,op,b);
+    }
+    if(topic===10) {
+      const a=easy?pick([20,25,30]):int(2,3)*10+pick(ones);
+      const b=easy?pick(ones):pick([5,6,7,8,9,15,16,17]);
+      const c=easy?pick(ones):int(1,2)*10+pick(ones);
+      const d=pick(ones);
+      if(v<8) {
+        const [text,first,total,sign]=stories.together[v];
+        q.story=fill(text,a,b)+' Koliko ih je ukupno?';
+        if(v===5) q.story=fill(text,a,b)+' Koliko je litara vode ukupno?';
+        const second=sumStep(first,a,sign===1?'+':'−',b);
+        sumStep(total,a,'+',second);
+      } else if(v<16) {
+        const [text,part,left]=stories.changes[v-8];
+        const start=easy?40:pick([55,60,65,70,75,80,85,90]);
+        q.story=fill(text,start,b,c)+' Koliko je ostalo na kraju?';
+        q.sequential=[{label:'Nakon prve promjene',value:start-b,equation:[start,'−',b]},
+          {label:left,value:start-b-c,equation:[start-b,'−',c]}];
+        const used=sumStep(part,b,'+',c);
+        sumStep(left,start,'−',used);
+      } else if(v<20) {
+        const [text,first,last]=stories.chains[v-16];
+        q.story=fill(text,a,b,c,d);
+        add(number(first,a-b+c),number(last,a-b+c+d));
+      } else if(v===20) {
+        const green=easy?25:int(2,3)*10+pick([5,6,7,8]);
+        const less=easy?10:pick([15,16,17,18]);
+        const more=easy?5:pick([6,7,8,9,15]);
+        q.story=`U vrtu ima ${more} crvenih tulipana više nego žutih. Žutih je ${less} manje nego bijelih. Bijelih je ${green}. Koliko je tulipana svake boje i koliko ih je ukupno?`;
+        const yellow=green-less, red=yellow+more;
+        add(number('Crveni',red),number('Žuti',yellow),number('Bijeli',green),number('Ukupno',green+yellow+red));
+      } else if(v===21) {
+        const start=pick([15,16,17,18,19]),more=pick(ones),less=pick(ones);
+        q.story=`U 2. a razredu je ${start} učenika. U 2. b ih je ${more} više nego u 2. a, a u 2. c ih je ${less} manje nego u 2. b. Koliko je učenika u 2. b i 2. c te u sva tri razreda zajedno?`;
+        add(number('U 2. b',start+more),number('U 2. c',start+more-less),number('Sva tri razreda',3*start+2*more-less));
+      } else if(v===22) {
+        const other=pick([5,6,7,8,9,10]);
+        q.story=`U pekarnici je bilo ${a} kiflica, ${b} krafni i ${c} peciva sa sirom. Ostalo je ${d} kiflica, ${other} peciva sa sirom i nijedna krafna. Koliko je bilo na početku, koliko je ostalo i koliko je prodano?`;
+        add(number('Na početku',a+b+c),number('Na kraju',d+other),number('Prodano',a+b+c-d-other));
+      } else if(v===23) {
+        const out=pick(ones),enter=pick(ones),last=pick(ones);
+        q.story=`Autobus kreće s ${a} putnika. Na drugoj stanici izlazi ${out} putnika i ulazi ih ${enter}. Na trećoj ulazi još ${d}, a na četvrtoj izlazi ${last} putnika. Svi sjede. Autobus ima 60 putničkih sjedala.`;
+        const middle=a-out+enter;
+        add(number('Putnika nakon druge stanice',middle),number('Nakon treće',middle+d),number('Nakon četvrte',middle+d-last),number('Slobodnih sjedala na kraju',60-middle-d+last));
+      } else if(v===24) {
+        const capacity=pick([50,60,70]), out=pick(ones);
+        q.story=`U dvorani je ${capacity} mjesta i ${a} gledatelja. Nakon što je ${out} gledatelja otišlo, stigla je nova skupina i popunila sva mjesta. Svaki gledatelj ima svoje sjedalo. Koliko je ljudi stiglo?`;
+        add(number('Preostali gledatelji prije dolaska skupine',a-out),number('Broj novih gledatelja',capacity-a+out));
+      } else if(v===25) {
+        const discount=pick(ones),rise=pick(ones);
+        q.story=`Ruksak je stajao ${a} eura. Cijena mu je snižena za ${discount} eura pa povećana za ${rise} eura. Usporedi početnu i završnu cijenu.`;
+        const final=a-discount+rise;
+        add(number('Nakon sniženja (€)',a-discount),number('Na kraju (€)',final),
+          select('Kada je kupnja povoljnija?',final<a?'Na kraju':final>a?'Na početku':'Jednako je',['Na početku','Na kraju','Jednako je']),
+          number('Za koliko eura se cijene razlikuju?',Math.abs(a-final)));
+      } else if(v===26) {
+        const price=pick([25,26,27,28,29]),lower=pick(ones);
+        q.story=`Igra stoji ${price} eura. Knjiga je ${lower} eura jeftinija. Una ima dvije novčanice od po 10 eura. Što može kupiti?`;
+        add(number('Cijena knjige (€)',price-lower),number('Unin novac (€)',20),select('Odaberi odgovor',price-lower<=20?'Samo knjigu':'Ni jedno ni drugo',['Samo knjigu','Samo igru','Oboje','Ni jedno ni drugo']));
+      } else {
+        const total=pick([40,45,50,55,60,65,70]), each=pick([10,15,16,17]);
+        q.story=`Luka, Nika i Borna podijelili su ${total} sličica. Luka i Nika uzeli su svatko po ${each} sličica. Sve ostale dobio je Borna. Koliko ih je dobio?`;
+        const taken=sumStep('Luka i Nika zajedno',each,'+',each);
+        sumStep('Borna',total,'−',taken);
+      }
+    }
+    if(topic===11) {
+      const a=int(2,3)*10+pick(ones),b=pick(ones);
+      switch(v%8) {
+        case 0: {
+          q.title='Pronađi pogrešku';
+          const result=a-b, written=result+pick([-2,-1,0,0,1,2]);
+          q.story=`Vito je zapisao ${a} − ${b} = ${written}. Provjeri njegov račun.`;
+          add(select('Je li dobro izračunao?',result===written?'Da':'Ne',['Da','Ne']),number('Upiši točan rezultat',result));
+          break;
+        }
+        case 1: {
+          q.title='Koji račun odgovara priči?';
+          q.story=`Petra ima ${a} perlica. Ema ima ${b} perlica više od Petre. Koliko ih imaju zajedno?`;
+          const correct=`${a} + (${a} + ${b})`;
+          add(select('Odaberi račun',correct,shuffle([correct,`${a} + ${b}`,`${a} − ${b}`,`${a} + (${a} − ${b})`])),number('Ukupno perlica',a+a+b));
+          break;
+        }
+        case 2: {
+          q.title='Koji je podatak suvišan?';
+          const tables=int(11,19);
+          q.story=`U razredu je ${a} učenika i ${tables} klupa. Na izlet nije išlo ${b} učenika. Koliko ih je išlo na izlet?`;
+          add(select('Što ti ne treba za račun?',`${tables} klupa`,shuffle([`${tables} klupa`,`${a} učenika`,`${b} učenika`])),number('Učenici na izletu',a-b));
+          break;
+        }
+        case 3: {
+          q.title='Tajna broja sjedala';
+          const cap=pick([50,60,70]),start=int(15,24),left=pick(ones),enter=cap-start+left;
+          q.story=`U autobusu je ${cap} sjedala i ${start} putnika. Izašlo ih je ${left}, a zatim je ušlo toliko ljudi da su sva sjedala popunjena. Nitko ne stoji. Od broja novih putnika oduzmi broj putnika na početku. Dobit ćeš broj tajnog sjedala.`;
+          add(number('Koliko ih je ušlo?',enter),number('Broj sjedala',enter-start));
+          break;
+        }
+        case 4: {
+          const kittens=int(2,6),families=easy?2:int(2,4);
+          q.title='Mačke u dvorištu';
+          q.story=`U dvorištu su ${families} mačke. Svaka sa sobom ima još ${kittens} malih mačića. Jedna je mačka otišla sa svim svojim mačićima. Koliko je životinja ostalo, računajući i odrasle mačke i mačiće?`;
+          add(number('Preostale odrasle mačke',families-1),number('Ukupno životinja',(families-1)*(kittens+1)));
+          break;
+        }
+        case 5: {
+          const finish=int(15,44),gap=int(2,8),longer=int(0,1)===1;
+          q.title='Na cilju';
+          q.story=`Mia je završila utrku za 1 sat i ${finish} minuta. Filipu je trebalo ${gap} minuta ${longer?'više':'manje'}, a Jakovu ${gap} minuta ${longer?'manje':'više'} nego Miji.`;
+          add(number('Filipovo vrijeme u minutama nakon prvog sata',finish+(longer?gap:-gap)),select('Tko je bio najbrži?',longer?'Jakov':'Filip',shuffle(['Filip','Mia','Jakov'])));
+          break;
+        }
+        default: {
+          q.kind='paint';
+          q.art=int(0,artNames.length-1);
+          q.title='Oboji sliku · '+artNames[q.art];
+          q.story='Odaberi boju pa dodirni polje s računom koji daje taj broj.';
+          q.palette=shuffle([10,20,30,40,50,60,70,80,90]).slice(0,4);
+          const keys=shuffle([0,1,2,3,0,2]);
+          const used=new Set();
+          keys.forEach((key,i)=>{
+            const target=q.palette[key];
+            let diff=int(1,hard?Math.min(25,target-1,100-target):9);
+            const plus=i%2===0;
+            let label;
+            do {
+              label=plus?`${target-diff} + ${diff}`:`${target+diff} − ${diff}`;
+              diff=diff%9+1;
+            } while(used.has(label));
+            used.add(label);
+            add(select(label,colors[key],colors));
+          });
+        }
+      }
+    }
+
+    return q;
+  }
+  const variants = [12,8,6,12,12,6,8,6,9,20,28,8];
+  function signature(q) {
+    return JSON.stringify([q.title,q.story,q.fields.map(f=>f.label),q.sequence,q.compare,q.path,q.table,q.grid,q.palette]);
+  }
+  function generate(mode,level,topic,seed,repeats=[],avoid=[]) {
+    const {int,shuffle}=dice(seed);
+    let list;
+    if(mode==='exam') list=testPlan;
+    else if(mode==='mix') list=shuffle([...range(12),9,10,10]);
+    else if(mode==='area') list=Array(10).fill(topic);
+    else list=repeats.map(x=>x.topic);
+    const decks=variants.map((n,t)=>{
+      if(t===10) {
+        const families=[[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14,15],[16,17,18,19,23,24],[20,21,22],[25,26,27]].map(a=>shuffle(a));
+        const first=shuffle(families.map(group=>group.pop()));
+        return [...first,...shuffle(families.flat())];
+      }
+      return shuffle(range(n));
+    });
+    const used=new Set(avoid), inRound=new Set();
+    return list.map((t,i)=>{
+      const fixed=mode==='retry'?repeats[i]:null;
+      const taskLevel=fixed?fixed.level:level;
+      if(!decks[t].length) decks[t]=shuffle(range(variants[t]));
+      let variant=fixed?fixed.variant:decks[t].shift();
+      let q;
+      for(let attempt=0;attempt<200;attempt++){
+        if(attempt===100 && !fixed) variant=(variant+1)%variants[t];
+        if(attempt===150) {
+          // A small family can exhaust all its combinations. Keep the current round unique.
+          for(const old of avoid.slice(0,-10)) if(!inRound.has(old)) used.delete(old);
+        }
+        q=make(t,taskLevel,variant,int(1,0x7fffffff));
+        const key=signature(q);
+        if(!used.has(key)) {
+          used.add(key);
+          inRound.add(key);
+          return q;
+        }
+      }
+      throw Error('Nedovoljno različitih primjera za područje '+t);
+    });
+  }
+  const compact = q => ({topic:q.topic,level:q.level,variant:q.variant,seed:q.seed});
+  function restore(ref) {
+    if(!ref || !Number.isInteger(ref.topic) || !topics[ref.topic] || !Number.isInteger(ref.level) ||
+        !levels[ref.level] || !Number.isInteger(ref.variant) || ref.variant<0 || ref.variant>=variants[ref.topic] ||
+        !Number.isInteger(ref.seed) || ref.seed<1 || ref.seed>0x7fffffff) throw Error('Neispravan zapis.');
+    return make(ref.topic,ref.level,ref.variant,ref.seed);
+  }
+  function scoreField(field,value) {
+    if(field.options) return field.value===value;
+    if(typeof value!=='string' || !/^\d{1,3}$/.test(value.trim())) return false;
+    return Number(value)===field.value;
+  }
+  function grade(q,attempt) {
+    const fields=attempt.sequential&&q.sequential?q.sequential:q.fields;
+    const correct=fields.map((field,i)=>scoreField(field,attempt.values[i]));
+    if(q.grid) {
+      const pair=attempt.values.map(Number).sort((a,b)=>a-b);
+      return q.fields.map((f,i)=>attempt.values.every(Boolean) && pair[i]===f.value);
+    }
+    return correct.map((good,i)=>{
+      const eq=fields[i].equation;
+      if(!eq) return good;
+      const [a,op,b]=eq;
+      const [x,sign,y]=attempt.math[i]||[];
+      const same=(Number(x)===a && Number(y)===b) || (op==='+' && Number(x)===b && Number(y)===a);
+      return !!(good && x && y && sign===op && same);
+    });
+  }
+  function blank(q) {
+    return {values:q.fields.map(()=>''),math:q.fields.map(f=>f.equation?['','','']:null),errors:0,feedback:''};
+  }
+  const filled = entry => entry.values.every(x=>x.trim()!=='') && entry.math.every(row=>!row||row.every(x=>x.trim()!==''));
+  return {topics,levels,modes,colors,artNames,variants,generate,compact,restore,grade,blank,filled,signature,make};
+}
+
+function coloringSheet(art){
+  const stroke='#2e3856';
+  const face=`<circle cx="-11" cy="0" r="3" fill="${stroke}"/><circle cx="11" cy="0" r="3" fill="${stroke}"/><path d="M-5 8Q0 13 5 8" fill="none"/>`;
+  // Every region has a matching, keyboard-operable control below the illustration.
+  const shapes=[
+    {
+      back:`<g fill="#88c9a1"><ellipse cx="93" cy="54" rx="19" ry="38" transform="rotate(-45 93 54)"/><ellipse cx="226" cy="58" rx="19" ry="39" transform="rotate(42 226 58)"/><ellipse cx="209" cy="183" rx="19" ry="36" transform="rotate(-45 209 183)"/><ellipse cx="93" cy="176" rx="20" ry="37" transform="rotate(48 93 176)"/><path d="M56 110L20 126L54 134Z"/><circle cx="301" cy="108" r="35"/></g><g transform="translate(307 103)">${face}</g>`,
+      body:'M40 118Q40 35 159 32Q274 34 277 115Q276 193 159 195Q43 190 40 118Z',x:42,y:40,w:232,h:148
+    },
+    {
+      back:`<path d="M174 50Q139 3 133 20M186 50Q221 3 227 20" fill="none"/><circle cx="180" cy="49" r="23" fill="#ffcf79"/><g transform="translate(180 44)">${face}</g>`,
+      body:'M180 87C86 -28 6 39 61 120C15 224 129 234 180 171C232 234 345 224 299 120C354 39 274 -28 180 87Z',x:54,y:68,w:252,h:118,
+      front:'<path d="M180 73V95 M180 157V185" stroke-width="8" stroke-linecap="round"/>'
+    },
+    {
+      back:`<path fill="#c6a9ee" d="M93 89Q7 49 18 179Q34 131 75 153L77 87M247 109Q196 43 252 25L303 100Z"/><path fill="#f3c45f" d="M279 48L314 5L302 59Z"/><path d="M249 112L247 37L268 49Q305 31 320 79Q349 113 311 111L286 105L273 139Z" fill="#fcf1fe"/><circle cx="292" cy="68" r="4" fill="${stroke}"/><path d="M309 95Q316 100 324 93M95 158L90 214H113L130 167M227 161L240 214H263L255 147" fill="#fdf2ff"/>`,
+      body:'M56 124Q55 68 142 76L230 76Q284 80 282 130Q286 182 229 183H112Q56 185 56 124Z',x:58,y:79,w:220,h:102
+    },
+    {
+      back:`<path fill="#7fb6da" d="M111 75Q141 12 197 16Q180 42 204 66L150 86M103 136Q56 143 28 99Q8 126 36 157Q6 175 19 203Q71 201 104 151M162 156Q167 203 226 208L203 150Z"/><path fill="#9ad0e8" d="M236 65Q309 49 316 97Q353 100 342 118Q325 145 254 144Z"/><circle cx="297" cy="89" r="4" fill="${stroke}"/><path d="M297 117Q310 128 335 115" fill="none"/>`,
+      body:'M54 144Q86 57 210 51Q276 46 278 107Q274 159 178 165Q97 173 54 144Z',x:77,y:67,w:199,h:102
+    },
+    {
+      back:`<path d="M84 94L71 15L128 34Q180 16 232 34L289 15L276 94Q346 97 310 188L262 168L100 168L50 188Q14 97 84 94Z" fill="#b9a2df"/><g fill="#fff"><circle cx="139" cy="62" r="35"/><circle cx="221" cy="62" r="35"/></g><g fill="${stroke}"><circle cx="145" cy="61" r="10"/><circle cx="215" cy="61" r="10"/></g><path fill="#f6bb54" d="M168 73L180 92L192 73ZM108 190L102 213H139L149 191M211 191L221 213H258L252 190"/>`,
+      body:'M71 107Q180 88 289 107L289 146Q278 204 180 204Q82 204 71 146Z',x:76,y:101,w:208,h:99
+    },
+    {
+      back:`<path d="M53 109V61H121V106H148V38H212V106H239V61H307V114" fill="#e1d3f7"/><path d="M40 64L87 16L134 64ZM135 40L180 2L225 40ZM226 64L273 16L320 64Z" fill="#df7180"/><path d="M82 96V78H92V96M175 83V59H185V83M268 96V78H278V96" fill="#ffdc71"/>`,
+      body:'M48 101H312V202H48Z',x:48,y:101,w:264,h:101
+    }
+  ];
+  const spec=shapes[art], {x,y,w,h,body,back,front=''}=spec;
+  const cells=Array.from({length:6},(_,i)=>{
+    const col=i%3, row=Math.floor(i/3), tx=x+(col+.5)*w/3,ty=y+(row+.5)*h/2;
+    const left=col===0?0:tx-w/6,top=row===0?0:ty-h/4;
+    const right=col===2?360:tx+w/6, bottom=row===1?227:ty+h/4;
+    return `<g class="mp-zone" data-zone="${i}"><rect x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" fill="#fff"/><text x="${tx}" y="${ty+6}" fill="${stroke}" stroke="none" text-anchor="middle" font-size="18" font-weight="bold">${i+1}</text></g>`;
+  }).join('');
+  return `<svg class="mp-picture" viewBox="0 0 360 227" aria-hidden="true" stroke="${stroke}" stroke-width="2.4" stroke-linejoin="round"><defs><clipPath id="mp-clip"><path d="${body}"/></clipPath></defs>${back}<g clip-path="url(#mp-clip)">${cells}</g><path d="${body}" fill="none"/>${front}</svg>`;
+}
+
+function installPrep() {
+  'use strict';
+  const E=createMathPrep();
+  const main=document.getElementById('main');
+  const storageKey='matematika-priprema-100-v1';
+  const paints=['#9ed0ff','#ffe58c','#a0e3c2','#f8b4cf'];
+  const symbols=['±','123','( )','<>','✓','…','→','▦','?','📖','📚','🎨'];
+  const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const button=(act,label,cls='primary',attrs='')=>`<button type="button" class="${cls}" data-mp="${act}" ${attrs}>${label}</button>`;
+  const empty=()=>({level:0,runs:{},errors:{},recent:[],history:[]});
+  const skill=q=>[q.level,q.topic,q.variant].join('-');
+  let state=empty(),view='home',active='',brush=-1,canSave=true;
+  const keyFor=(mode,area=-1)=>[state.level,mode,area].join(':');
+  function load() {
+    try {
+      const raw=localStorage.getItem(storageKey);
+      if(!raw) return;
+      const saved=JSON.parse(raw);
+      const clean=empty();
+      if(Number.isInteger(saved.level)&&E.levels[saved.level]) clean.level=saved.level;
+      if(Array.isArray(saved.recent)) clean.recent=saved.recent.filter(x=>typeof x==='string').slice(-90);
+      if(Array.isArray(saved.history)) clean.history=saved.history.filter(h=>
+        Object.hasOwn(E.modes,h.mode)&&E.levels[h.level]&&Array.isArray(h.rows)&&h.rows.length<=20&&
+        h.rows.every(x=>Number.isInteger(x.topic)&&E.topics[x.topic]&&typeof x.good==='boolean')).slice(-100);
+      for(const ref of Object.values(saved.errors||{})) {
+        try { const q=E.restore(ref); clean.errors[skill(q)]=E.compact(q); } catch {}
+      }
+      for(const [key,run] of Object.entries(saved.runs||{})) {
+        try {
+          if(!Object.hasOwn(E.modes,run.mode)||!E.levels[run.level]||key!==[run.level,run.mode,run.area].join(':')||
+            !Number.isInteger(run.index)||!Array.isArray(run.tasks)||run.index<0||run.index>=run.tasks.length||
+            run.tasks.length>20||run.tasks.length!==run.entries.length) continue;
+          if(!run.tasks.every((ref,i)=>{
+            const q=E.restore(ref),a=run.entries[i];
+            return q.level===run.level && Array.isArray(a.values)&&a.values.length===q.fields.length&&
+              a.values.every(x=>typeof x==='string'&&x.length<100)&&
+              Array.isArray(a.math)&&a.math.length===q.fields.length&&a.math.every((row,j)=>q.fields[j].equation?
+                Array.isArray(row)&&row.length===3&&row.every(s=>typeof s==='string'&&s.length<10):row===null)&&
+              Number.isInteger(a.errors)&&['','right','wrong'].includes(a.feedback);
+          })) continue;
+          clean.runs[key]=run;
+        } catch { /* Skip outdated exercises independently. */ }
+      }
+      state=clean;
+    } catch { canSave=false; }
+  }
+  function save() {
+    try { localStorage.setItem(storageKey,JSON.stringify(state)); canSave=true; }
+    catch { canSave=false; }
+  }
+  function misses() { return Object.values(state.errors).filter(x=>x.level===state.level); }
+  function seed() {
+    if(window.crypto?.getRandomValues) return window.crypto.getRandomValues(new Uint32Array(1))[0];
+    return Math.floor(Math.random()*4294967296);
+  }
+  function start(mode,area=-1) {
+    const key=keyFor(mode,area);
+    if(!state.runs[key]) {
+      const repeat=misses().slice(0,10);
+      if(mode==='retry'&&!repeat.length) return;
+      const avoid=[...state.recent,...repeat.map(ref=>E.signature(E.restore(ref)))];
+      const questions=E.generate(mode,state.level,area,seed(),repeat,avoid);
+      state.runs[key]={mode,area,level:state.level,index:0,tasks:questions.map(E.compact),entries:questions.map(E.blank)};
+      state.recent=[...state.recent,...questions.map(E.signature)].slice(-90);
+    }
+    active=key;
+    brush=-1;
+    save();
+    show('work');
+  }
+  function end() {
+    const run=state.runs[active];
+    if(!run) return;
+    const rows=run.tasks.map((ref,i)=>{
+      const q=E.restore(ref),entry=run.entries[i];
+      const good=entry.errors===0&&E.grade(q,entry).every(Boolean);
+      if(good) delete state.errors[skill(q)];
+      else state.errors[skill(q)]=ref;
+      return {topic:q.topic,good};
+    });
+    state.history.push({mode:run.mode,level:run.level,rows});
+    state.history=state.history.slice(-100);
+    delete state.runs[active];
+    active='';
+    save();
+    show('results');
+  }
+  const header=(back,label,right='')=>`<div class="mp-head">${button(back,'← '+label,'text-button')}<span>${right||E.levels[state.level]}</span></div>`;
+  const modes=['area','mix','exam','retry'];
+  function chooser() {
+    return `<div class="mp-levels" role="group" aria-label="Odaberi težinu">${E.levels.map((name,i)=>
+      button('level',name,'mp-level',`aria-pressed="${i===state.level}" data-n="${i}"`)).join('')}</div>`;
+  }
+  function caption(run) {
+    return run.mode==='area'?E.topics[run.area]:E.modes[run.mode];
+  }
+  function resumeList() {
+    const entries=Object.entries(state.runs).filter(([,run])=>run.level===state.level);
+    if(!entries.length) return '';
+    return `<div class="mp-resume"><h2>Nastavi gdje si stala</h2>${entries.map(([key,run])=>
+      button('resume',`${esc(caption(run))} · ${run.index+1} od ${run.tasks.length} →`,'mp-link',`data-key="${esc(key)}"`)).join('')}</div>`;
+  }
+  function menu() {
+    const count=misses().length;
+    const hint=['Odaberi područje · 10 zadataka','15 različitih zadataka','20 zadataka · Rezultat nakon predaje',
+      count?'Novi primjeri iz zadataka koji su ti bili teži.':'Ovdje te čekaju nove vježbe nakon pogreške.'];
+    return header('home','Matematika','Priprema za test')+
+      `<h1>Zbrajanje i oduzimanje do 100</h1>${chooser()}${resumeList()}
+      <div class="mp-options">${modes.map((mode,i)=>button(mode,
+        `<span class="mp-icon" aria-hidden="true">${['📚','🎲','📝','↻'][i]}</span><span><b>${E.modes[mode]}</b><small>${hint[i]}</small></span>`,
+        'mp-mode mp-kind-'+mode,mode==='retry'&&!count&&!state.runs[keyFor('retry')]?'disabled':'')).join('')}</div>
+      <div class="mp-footer">${button('progress','Moj napredak →','secondary')}</div>`;
+  }
+  function areas() {
+    return header('menu','Priprema')+`<h1>Što želiš vježbati?</h1>
+      <div class="mp-areas">${E.topics.map((name,i)=>{
+        const run=state.runs[keyFor('area',i)];
+        return button('start-area',`<span aria-hidden="true">${esc(symbols[i])}</span><span>${name}${run?`<small>Nastavi · ${run.index+1} od 10</small>`:''}</span>`,
+          'mp-topic',`data-n="${i}"`);
+      }).join('')}</div>`;
+  }
+  function tally(rows) {
+    const groups=E.topics.map((name,i)=>({name,rows:rows.filter(r=>r.topic===i)})).filter(g=>g.rows.length);
+    return `<div class="mp-breakdown">${groups.map(g=>{
+      const correct=g.rows.filter(r=>r.good).length;
+      return `<div><span>${g.name}</span><b>${correct} / ${g.rows.length}</b><progress value="${correct}" max="${g.rows.length}" aria-label="${g.name}"></progress></div>`;
+    }).join('')}</div>`;
+  }
+  function stats(last) {
+    const history=last?state.history.slice(-1):state.history.filter(h=>h.level===state.level);
+    const rows=history.flatMap(h=>h.rows),good=rows.filter(x=>x.good).length;
+    const result=history[0];
+    return header('menu','Priprema')+`<h1>${last?(result.mode==='exam'?'Rezultat testa':'Bravo, vježba je gotova!'):'Moj napredak'}</h1>
+      ${last?'':chooser()}${rows.length?`<div class="mp-score"><strong>${good} / ${rows.length}</strong><span>${last&&result.mode==='exam'?'Točno na testu':'Točno iz prvog pokušaja'}</span></div>
+        ${last&&result.mode==='exam'?`<h2>Pregled zadataka</h2><div class="mp-review">${rows.map((r,i)=>`<span class="${r.good?'mp-pass':'mp-fail'}" aria-label="${i+1}. ${r.good?'Točno':'Netočno'}">${i+1}. ${r.good?'✓':'×'}</span>`).join('')}</div>`:''}
+        <h2>Po područjima</h2>${tally(rows)}`:'<p class="mp-copy">Ovdje ćeš vidjeti rezultate kad završiš prvu vježbu ili test na ovoj razini.</p>'}
+      <div class="mp-footer">${misses().length?button('retry','Vježbaj još malo'):''}
+      ${last?button('again',result.mode==='exam'?'Novi probni test':'Nova vježba','secondary'):''}${button('menu','Odaberi vježbu','text-button')}</div>`;
+  }
+  function work() {
+    const run=state.runs[active],exam=run.mode==='exam',i=run.index,entry=run.entries[i],q=E.restore(run.tasks[i]);
+    if(entry.sequential&&q.sequential) q.fields=q.sequential;
+    const n=run.tasks.length, locked=entry.feedback==='right', disabled=locked?'disabled':'';
+    const grades=entry.feedback?E.grade(q,entry):[];
+    function mark(k) {
+      return grades.length?`<span class="mp-mark ${grades[k]?'mp-pass':'mp-fail'}" aria-label="${grades[k]?'Točno':'Netočno'}">${grades[k]?'✓':'×'}</span>`:'';
+    }
+    function box(k,part=-1,label=q.fields[k].label) {
+      const val=part<0?entry.values[k]:entry.math[k][part];
+      return `<input class="mp-box" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3"
+        aria-label="${esc(label)}" data-index="${k}" data-part="${part}" value="${esc(val)}" ${disabled}>`;
+    }
+    function options(k) {
+      const f=q.fields[k];
+      return `<div class="mp-choices" role="group" aria-label="${esc(f.label)}">${f.options.map((x,j)=>button('choose',
+        esc(x),'mp-choice',`data-index="${k}" data-n="${j}" aria-pressed="${entry.values[k]===x}" ${disabled}`)).join('')}</div>`;
+    }
+    function field(f,k) {
+      let control=f.options?options(k):box(k);
+      if(f.equation) {
+        const sign=entry.math[k][1];
+        control=`<span class="mp-equation">${box(k,0,f.label+' – prvi broj')}
+          <select aria-label="${esc(f.label)} – znak" data-index="${k}" data-part="1" ${disabled}>
+          <option value="">?</option><option ${sign==='+'?'selected':''}>+</option><option ${sign==='−'?'selected':''}>−</option></select>
+          ${box(k,2,f.label+' – drugi broj')} = ${box(k)}</span>`;
+      }
+      return `<div class="mp-row"><b>${esc(f.label)}</b><div class="mp-answer">${control}${mark(k)}</div></div>`;
+    }
+    function special() {
+      if(q.compare) return `<div class="mp-comparison"><strong>${esc(q.compare[0])}</strong>${options(0)}<strong>${esc(q.compare[1])}</strong>${mark(0)}</div>`;
+      if(q.sequence) {
+        let k=0;
+        return `<div class="mp-sequence">${q.sequence.map((value,j)=>`<span>${value===null?box(k)+mark(k++):value}${j===q.sequence.length-1?'':','}</span>`).join('')}</div>`;
+      }
+      if(q.path) {
+        let k=0;
+        return `<div class="mp-path">${q.path.map((part,j)=>{
+          let arrow='';
+          if(j) {
+            const sign=part.sign===null?options(k)+mark(k++):part.sign;
+            const jump=part.jump===null?box(k)+mark(k++):part.jump;
+            arrow=`<span class="mp-arrow">${sign} ${jump} →</span>`;
+          }
+          return `<span class="mp-point">${arrow}${part.value===null?box(k)+mark(k++):`<b>${part.value}</b>`}</span>`;
+        }).join('')}</div>`;
+      }
+      if(q.table) return `<table class="mp-table"><tbody>${q.table.labels.map((name,j)=>`<tr><th scope="row">${name}</th>
+        ${q.table.columns.map((column,k)=>`<td>${column[j]===null?box(k)+mark(k):column[j]}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      if(q.grid) {
+        const cells=q.grid.slice();
+        cells.splice(4,0,q.goal);
+        return `<div class="mp-grid">${cells.map((x,j)=>j===4?`<b aria-label="Tražena razlika ${x}">${x}</b>`:
+          button('tile',String(x),'mp-choice',`data-n="${x}" aria-pressed="${entry.values.includes(String(x))}" ${disabled}`)).join('')}</div>`;
+      }
+      if(q.kind==='paint') return `<div class="mp-colors" role="group" aria-label="Boje">${q.palette.map((target,j)=>
+        button('brush',`<i style="background:${paints[j]}"></i>${E.colors[j]} · ${target}`,'mp-brush',`data-n="${j}" aria-pressed="${brush===j}" ${disabled}`)).join('')}</div>
+        <div class="mp-art">${coloringSheet(q.art)}<div class="mp-patches">${q.fields.map((f,k)=>
+          `<div>${button('paint',`${k+1}.&nbsp; ${esc(f.label)}`,'mp-patch',`data-index="${k}" ${disabled}`)}${mark(k)}</div>`).join('')}</div></div>`;
+      return q.fields.map(field).join('');
+    }
+    const nav=exam?`<nav class="mp-nav" aria-label="Zadaci na testu">${run.entries.map((a,j)=>button('jump',String(j+1),
+      E.filled(a)?'mp-done':'',`data-n="${j}" aria-label="Zadatak ${j+1}, ${E.filled(a)?'popunjen':'nepopunjen'}" ${j===i?'aria-current="step"':''}`)).join('')}</nav>`:'';
+    let actions;
+    if(exam) {
+      actions=(i?button('prev','← Prethodni','secondary'):'')+(i<n-1?button('overview','Pregled testa','text-button'):'')+
+        (i<n-1?button('next','Sljedeći →'):button('overview','Pregledaj i predaj'));
+    } else {
+      actions=locked?button('next',i===n-1?'Pogledaj rezultat':'Sljedeći zadatak →'):button('check',entry.feedback?'Provjeri ponovno':'Provjeri odgovor');
+    }
+    return header(run.mode==='area'?'area':'menu',run.mode==='area'?'Područja':'Priprema',`${exam?'Test':'Zadatak'} ${i+1} od ${n}`)+
+      `<progress class="mp-progress" aria-label="Popunjeni zadaci" max="${n}" value="${run.entries.filter(a=>exam?E.filled(a):a.feedback==='right').length}"></progress>
+      <section class="mp-card"><p class="mp-sub">${E.levels[state.level]} · ${exam?'Probni test':E.topics[q.topic]}</p>
+      <h1>${esc(q.title===E.topics[q.topic]&&q.topic<2?'Izračunaj.':q.title)}</h1>
+      ${q.story?`<p class="mp-story">${esc(q.story)}</p>`:''}
+      ${q.fields.some(f=>f.equation)?'<p class="mp-instruction">Upiši račun i rezultat u svaki redak.</p>':''}
+      ${q.sequential?button('method',entry.sequential?'Prvo izračunaj koliko je potrošeno ili uzeto':'Računaj promjenu po promjenu','text-button',disabled):''}
+      <div class="mp-fields ${q.kind==='truth'?'mp-truth':''}">${special()}</div>
+      <div class="mp-footer"><div class="mp-message" tabindex="-1" role="status">${locked?'✓ Točno! Bravo!':entry.feedback?'Još nije točno. Pokušaj ponovno.':''}</div>${actions}</div></section>
+      ${exam?`<p class="mp-copy">Odgovore možeš mijenjati do predaje testa. Označeni su popunjeni zadaci.</p>${nav}`:''}`;
+  }
+  function review() {
+    const run=state.runs[active];
+    const missing=run.entries.filter(x=>!E.filled(x)).length;
+    return header('back','Natrag na test')+`<h1>Pregled prije predaje</h1>
+      <p class="mp-copy">${missing?`Još treba dopuniti ${missing} od 20 zadataka.`:'Popunila si sve zadatke. Još možeš provjeriti svoje odgovore.'}</p>
+      <div class="mp-overview">${run.tasks.map((ref,i)=>button('jump',`<b>${i+1}. ${E.topics[ref.topic]}</b>
+        <span>${E.filled(run.entries[i])?'Popunjeno':'Dopuni'} →</span>`,'mp-link',`data-n="${i}"`)).join('')}</div>
+      <div class="mp-footer">${missing?button('missing','Dopuni prvi prazni zadatak'):button('submit','Predaj test')}</div>`;
+  }
+  function show(next,top=true) {
+    view=next;
+    const screens={menu,area:areas,work,overview:review,results:()=>stats(true),progress:()=>stats(false)};
+    const warning=canSave?'':'<p class="mp-copy">Ovaj preglednik sada ne može spremiti napredak.</p>';
+    main.innerHTML=`<div class="mp">${warning}${screens[next]()}</div>`;
+    if(next==='work') updateControls();
+    if(top) {
+      main.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  }
+  function updateControls() {
+    const run=state.runs[active],entry=run.entries[run.index];
+    const q=E.restore(run.tasks[run.index]);
+    for(const node of main.querySelectorAll('[data-mp="choose"]')) {
+      const k=Number(node.dataset.index);
+      node.setAttribute('aria-pressed',String(q.fields[k].options[Number(node.dataset.n)]===entry.values[k]));
+    }
+    for(const node of main.querySelectorAll('[data-mp="tile"]')) {
+      node.setAttribute('aria-pressed',String(entry.values.includes(node.dataset.n)));
+    }
+    for(const node of main.querySelectorAll('[data-mp="brush"]')) {
+      node.setAttribute('aria-pressed',String(Number(node.dataset.n)===brush));
+    }
+    for(const node of main.querySelectorAll('[data-zone]')) {
+      const k=Number(node.dataset.zone),name=entry.values[k],color=paints[E.colors.indexOf(name)]||'#fff';
+      node.querySelector('rect').setAttribute('fill',color);
+      const patch=main.querySelector('[data-mp="paint"][data-index="'+k+'"]');
+      patch.style.backgroundColor=color;
+      patch.setAttribute('aria-label',`${k+1}. ${q.fields[k].label}, ${name||'neobojeno'}`);
+    }
+    if(run.mode==='exam') {
+      const jump=main.querySelector('[aria-current="step"]');
+      jump.classList.toggle('mp-done',E.filled(entry));
+      jump.setAttribute('aria-label',`Zadatak ${run.index+1}, ${E.filled(entry)?'popunjen':'nepopunjen'}`);
+      main.querySelector('.mp-progress').value=run.entries.filter(E.filled).length;
+    }
+  }
+  function changed(entry) {
+    entry.feedback='';
+    main.querySelectorAll('.mp-mark').forEach(mark=>mark.remove());
+    main.querySelector('.mp-message').className='mp-message';
+    main.querySelector('.mp-message').textContent='';
+    save();
+    updateControls();
+  }
+  function readInput(event) {
+    const input=event.target;
+    if(view!=='work'||!input.matches('.mp [data-part]')) return;
+    const run=state.runs[active],entry=run.entries[run.index];
+    if(entry.feedback==='right') return;
+    const index=Number(input.dataset.index),part=Number(input.dataset.part);
+    if(input.tagName==='INPUT'&&!/^\d{0,3}$/.test(input.value)) input.value='';
+    if(part<0) entry.values[index]=input.value;
+    else entry.math[index][part]=input.value;
+    changed(entry);
+  }
+  main.addEventListener('input',readInput);
+  main.addEventListener('change',readInput);
+  function message(text) {
+    const note=main.querySelector('.mp-message');
+    note.textContent=text;
+    note.focus();
+  }
+  function go(index) {
+    const run=state.runs[active];
+    if(index<0||index>=run.tasks.length) return;
+    run.index=index;brush=-1;save();show('work');
+  }
+  function check(run,q,entry) {
+    if(run.mode==='exam'||entry.feedback==='right') return;
+    if(!E.filled(entry)) return message(q.grid?'Odaberi dva polja.':q.kind==='paint'?'Oboji sva polja.':'Najprije popuni sva polja.');
+    const correct=E.grade(q,entry).every(Boolean);
+    entry.feedback=correct?'right':'wrong';
+    if(!correct) {
+      entry.errors++;
+      state.errors[skill(q)]=E.compact(q);
+    }
+    save();
+    show('work',false);
+    const note=main.querySelector('.mp-message');
+    note.classList.add(correct?'mp-pass':'mp-fail');
+    note.focus({preventScroll:true});
+    const footer=note.parentElement;
+    if(footer.scrollIntoView) footer.scrollIntoView({block:'nearest'});
+  }
+  main.addEventListener('click',event=>{
+    const button=event.target.closest('[data-mp],[data-zone]');
+    if(!button||button.disabled) return;
+    const act=button.dataset.mp||'paint',n=Number(button.dataset.n);
+    if(act==='home') {view='home';document.querySelector('.brand[data-action="home"]').click();return;}
+    if(act==='menu'||act==='open') return show('menu');
+    if(act==='area'||act==='progress'||act==='overview') return show(act);
+    if(act==='level') {state.level=n;save();show(view);return;}
+    if(act==='mix'||act==='exam'||act==='retry') return start(act);
+    if(act==='start-area') return start('area',n);
+    if(act==='resume') {active=button.dataset.key;brush=-1;return show('work');}
+    if(act==='again') {
+      const last=state.history[state.history.length-1];
+      if(last.mode==='area') return start('area',last.rows[0].topic);
+      return start(last.mode==='exam'?'exam':'mix');
+    }
+    const run=state.runs[active];
+    if(!run) return;
+    const entry=run.entries[run.index],q=E.restore(run.tasks[run.index]);
+    if(act==='jump'&&run.mode==='exam') return go(n);
+    if(act==='prev'&&run.mode==='exam') return go(run.index-1);
+    if(act==='back') return show('work');
+    if(act==='missing') return go(run.entries.findIndex(a=>!E.filled(a)));
+    if(act==='submit'&&run.mode==='exam'&&view==='overview'&&run.entries.every(E.filled)) return end();
+    if(act==='next'&&(run.mode==='exam'||entry.feedback==='right')) {
+      if(run.index===run.tasks.length-1) return run.mode==='exam'?show('overview'):end();
+      return go(run.index+1);
+    }
+    if(entry.feedback==='right') return;
+    if(act==='check') return check(run,q,entry);
+    if(act==='method'&&q.sequential) {
+      entry.sequential=!entry.sequential;
+      const previous=entry.alternative||E.blank(q);
+      entry.alternative={math:entry.math,values:entry.values};
+      entry.math=previous.math;
+      entry.values=previous.values;
+      entry.feedback='';
+      save();
+      return show('work',false);
+    }
+    const k=Number(button.dataset.index??button.dataset.zone);
+    if(act==='choose') entry.values[k]=q.fields[k].options[n];
+    else if(act==='tile') {
+      const position=entry.values.indexOf(String(n));
+      if(position>=0) entry.values[position]='';
+      else if(entry.values.includes('')) entry.values[entry.values.indexOf('')]=String(n);
+      else return message('Za promjenu odabira najprije dodirni jedno označeno polje.');
+    } else if(act==='brush') {brush=n;updateControls();main.querySelector('.mp-message').textContent='';return;}
+    else if(act==='paint') {
+      if(brush<0) return message('Najprije odaberi boju.');
+      entry.values[k]=E.colors[brush];
+    } else return;
+    changed(entry);
+  });
+  document.querySelector('.brand[data-action="home"]').addEventListener('click',()=>{view='home';});
+  window.addEventListener('storage',e=>{
+    if(e.key!==storageKey) return;
+    state=empty();
+    load();
+    if(view==='home') return;
+    if(!state.runs[active]||!['work','overview'].includes(view)) return show('menu');
+    state.level=state.runs[active].level;
+    show(view,false);
+  });
+  load();
+}
+
+installPrep();
+})();</script><!--/prep-module-->
 </body>
 </html>
