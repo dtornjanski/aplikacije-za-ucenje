@@ -45,7 +45,7 @@ function installPrep() {
   const main=document.getElementById('main');
   const storageKey='matematika-priprema-100-v1';
   const paints=['#9ed0ff','#ffe58c','#a0e3c2','#f8b4cf'];
-  const symbols=['±','123','( )','<>','✓','…','→','▦','?','📖','📚','🎨'];
+  const symbols=['±','123','( )','<>','✓','…','→','▦','?','📖','📚','🎨','📊','🧩','🔢','📖'];
   const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const button=(act,label,cls='primary',attrs='')=>`<button type="button" class="${cls}" data-mp="${act}" ${attrs}>${label}</button>`;
   const empty=()=>({level:0,runs:{},errors:{},recent:[],history:[]});
@@ -133,7 +133,7 @@ function installPrep() {
       button('level',name,'mp-level',`aria-pressed="${i===state.level}" data-n="${i}"`)).join('')}</div>`;
   }
   function caption(run) {
-    return run.mode==='area'?E.topics[run.area]:E.modes[run.mode];
+    return ['area','extra'].includes(run.mode)?E.topics[run.area]:E.modes[run.mode];
   }
   function resumeList() {
     const entries=Object.entries(state.runs).filter(([,run])=>run.level===state.level);
@@ -141,12 +141,19 @@ function installPrep() {
     return `<div class="mp-resume"><h2>Nastavi gdje si stala</h2>${entries.map(([key,run])=>
       button('resume',`${esc(caption(run))} · ${run.index+1} od ${run.tasks.length} →`,'mp-link',`data-key="${esc(key)}"`)).join('')}</div>`;
   }
+function quick(){
+    const hints=['Stupci, piktogrami i podaci','Kružići, znakovi i put do škole','Ogrlica, desetice i računi','Više, manje ili jednako?'];
+    return `<section class="ws-extra"><h2>Dodatna priprema za test</h2><div class="ws-cards">${hints.map((hint,j)=>{
+      const t=12+j,run=state.runs[keyFor('extra',t)];
+      return button('extra',`<span aria-hidden="true">${symbols[t]}</span><span><b>${E.topics[t]}</b><small>${hint}</small><em>${run?`Nastavi · ${run.index+1} od ${run.tasks.length}`:E.variants[t]+(E.variants[t]===4?' zadatka':' zadataka')} →</em></span>`,'ws-launch',`data-n="${t}"`);
+    }).join('')}</div></section>`;
+  }
   function menu() {
     const count=misses().length;
     const hint=['Odaberi područje · 10 zadataka','15 različitih zadataka','20 zadataka · Rezultat nakon predaje',
       count?'Novi primjeri iz zadataka koji su ti bili teži.':'Ovdje te čekaju nove vježbe nakon pogreške.'];
     return header('home','Matematika','Priprema za test')+
-      `<h1>Zbrajanje i oduzimanje do 100</h1>${chooser()}${resumeList()}
+      `<h1>Matematika do 100</h1>${chooser()}${quick()}${resumeList()}
       <div class="mp-options">${modes.map((mode,i)=>button(mode,
         `<span class="mp-icon" aria-hidden="true">${['📚','🎲','📝','↻'][i]}</span><span><b>${E.modes[mode]}</b><small>${hint[i]}</small></span>`,
         'mp-mode mp-kind-'+mode,mode==='retry'&&!count&&!state.runs[keyFor('retry')]?'disabled':'')).join('')}</div>
@@ -208,6 +215,62 @@ function installPrep() {
       return `<div class="mp-row"><b>${esc(f.label)}</b><div class="mp-answer">${control}${mark(k)}</div></div>`;
     }
     function special() {
+      if(q.topic>=12){
+        let above='';
+        const input=k=>`<span class="ws-input">${box(k)}${mark(k)}</span>`;
+        if(q.data){
+          const {head,rows}=q.data;
+          above+=`<table class="ws-table"><thead><tr>${head.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr><th scope="row">${esc(row[0])}</th>${row.slice(1).map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        }
+        if(q.chart){
+          const {labels,vals,limit}=q.chart;
+          const colors=['#067769','#b14c2b','#5050bb','#ab2863','#866005','#19608c','#734884'];
+          const height=limit*4.8;
+          above+=`<div class="ws-plot" style="--height:${height}px;--count:${labels.length}">
+          <div class="ws-axis">${Array.from({length:limit/5+1},(_,j)=>`<span style="bottom:${j*500/limit}%">${j*5}</span>`).join('')}</div>
+          ${labels.map((label,j)=>{
+            const bar=`<i data-column="${j}" style="height:${vals?vals[j]*100/limit:0}%"></i>`;
+            const text=esc(label);
+            return `<div style="--ink:${colors[j]}">${vals?`<div class="ws-track" role="img" aria-label="${text}, ${vals[j]}">${bar}</div>`:
+              `<button type="button" class="ws-track" data-mp="plot" data-n="${j}" aria-label="Stupac ${text}" ${disabled}>${bar}</button>`}<b>${text}</b></div>`;
+          }).join('')}</div>`;
+        }
+        if(q.pict){
+          const {order,labels,vals}=q.pict;
+          above+=`<div class="ws-key"><span>● = 10</span><span>○ = 1</span></div><div class="ws-pic">${order.map(j=>
+            `<div ${j===2?'class="ws-missing"':''}><b>${labels[j]}</b>${j===2?'<span data-dots>?</span>':`<span>${'●'.repeat(Math.floor(vals[j]/10))}${'○'.repeat(vals[j]%10)}</span>`}</div>`).join('')}</div>`;
+        }
+        if(q.square){
+          const {x,y,goal,flip}=q.square;
+          const cells=[`<b>${x}</b>`,input(0),input(1),`<b>${y}</b>`];
+          if(flip)cells.splice(0,4,input(0),`<b>${x}</b>`,`<b>${y}</b>`,input(1));
+          return `<div class="ws-goal">${goal}</div><div class="ws-square">${cells.join('')}</div>`;
+        }
+        if(q.chain){
+          const {x,mid,last,plus}=q.chain;
+          return `<div class="ws-chain"><div>${plus?input(0)+' + '+input(1):x+' − '+input(0)}</div><span>↓</span><div>${plus?mid+' − ':input(1)+' + '}${input(2)}</div><span>↓</span><b>${last}</b></div>`;
+        }
+        if(q.piles){
+          above+=`<div class="ws-piles">${q.piles.map((n,j)=>`<div data-pile="${j}"></div>`).join('')}</div>
+            <div class="ws-transfer">${button('move','←','mp-choice',`data-n="-1" aria-label="Jedan ulijevo" ${disabled}`)}${button('reset-dots','Vrati na početak','text-button',disabled)}${button('move','→','mp-choice',`data-n="1" aria-label="Jedan udesno" ${disabled}`)}</div>`;
+        }
+        if(q.legend)above+=`<div class="ws-key">${q.legend.map(([s,x])=>`<span>${s} = ${x}</span>`).join('')}</div>`;
+        if(q.kind==='snake'){
+          let cells=[`<b>${q.snake}</b>`,...q.fields.map((f,k)=>input(k))],rows=[];
+          while(cells.length) {
+            const reverse=rows.length%2===1;
+            const row=cells.splice(0,3);
+            rows.push(`<div class="ws-step ${reverse?'ws-left':''}">${row.join(reverse?' ← ':' → ')}</div>`);
+          }
+          return `<div class="ws-snake">${rows.join('')}</div>`;
+        }
+        if(q.routes){
+          above+=`<div class="ws-roads">${q.routes.map((road,j)=>`<div><b>${'ABC'[j]}</b><span>${road.map(x=>`<i>${x}</i>`).join('')}</span>🏫</div>`).join('')}</div>`;
+        }
+        if(q.beads)above+=`<div class="ws-beads">${q.beads.map(d=>`<b>${d}</b>`).join('')}</div>`;
+        if(q.kind==='beads')return above+`<div class="ws-pairs">${q.fields.map((f,k)=>k%2?'':`<div>${input(k)} → ${input(k+1)}</div>`).join('')}</div>`;
+        return above+q.fields.map((f,k)=>q.chart&&!q.chart.vals&&k<q.chart.labels.length?`<div class="ws-match" data-label="${k}">${field(f,k)}</div>`:field(f,k)).join('');
+      }
       if(q.compare) return `<div class="mp-comparison"><strong>${esc(q.compare[0])}</strong>${options(0)}<strong>${esc(q.compare[1])}</strong>${mark(0)}</div>`;
       if(q.sequence) {
         let k=0;
@@ -282,6 +345,33 @@ function installPrep() {
   function updateControls() {
     const run=state.runs[active],entry=run.entries[run.index];
     const q=E.restore(run.tasks[run.index]);
+    if(q.chart&&!q.chart.vals){
+      const {limit}=q.chart;
+      main.querySelectorAll('[data-column]').forEach((el,k)=>{
+        const value=Number(entry.values[k]);
+        el.style.height=Math.min(100,value*100/limit)+'%';
+        el.parentElement.setAttribute('aria-label','Stupac '+q.chart.labels[k]+', '+(entry.values[k]||'prazan'));
+        main.querySelector(`[data-label="${k}"] .mp-row`).style.borderLeft='6px solid '+el.parentElement.parentElement.style.getPropertyValue('--ink');
+      });
+    }
+    if(q.pict){
+      const [x,y]=entry.values.map(Number);
+      main.querySelector('[data-dots]').textContent=x>9||y>9?'…':'●'.repeat(x)+'○'.repeat(y)||'?';
+    }
+    if(q.piles){
+      const dir=q.piles[0]>q.piles[1]?1:-1;
+      const moved=Number(entry.values[0]);
+      const safe=Math.min(moved,Math.max(...q.piles));
+      const piles=[q.piles[0]-dir*safe,q.piles[1]+dir*safe];
+      main.querySelectorAll('[data-pile]').forEach((el,j)=>{
+        el.innerHTML='<i></i>'.repeat(piles[j]);
+        el.setAttribute('aria-label',piles[j]+' kružića');
+      });
+      main.querySelectorAll('[data-mp="move"]').forEach(el=>{
+        const next=moved+dir*Number(el.dataset.n);
+        el.disabled=entry.feedback==='right'||next<0||next>Math.max(...q.piles);
+      });
+    }
     for(const node of main.querySelectorAll('[data-mp="choose"]')) {
       const k=Number(node.dataset.index);
       node.setAttribute('aria-pressed',String(q.fields[k].options[Number(node.dataset.n)]===entry.values[k]));
@@ -363,10 +453,12 @@ function installPrep() {
     if(act==='area'||act==='progress'||act==='overview') return show(act);
     if(act==='level') {state.level=n;save();show(view);return;}
     if(act==='mix'||act==='exam'||act==='retry') return start(act);
+    if(act==='extra') return start('extra',n);
     if(act==='start-area') return start('area',n);
     if(act==='resume') {active=button.dataset.key;brush=-1;return show('work');}
     if(act==='again') {
       const last=state.history[state.history.length-1];
+      if(last.mode==='extra') return start('extra',last.rows[0].topic);
       if(last.mode==='area') return start('area',last.rows[0].topic);
       return start(last.mode==='exam'?'exam':'mix');
     }
@@ -383,6 +475,21 @@ function installPrep() {
       return go(run.index+1);
     }
     if(entry.feedback==='right') return;
+    if(act==='plot'&&q.chart&&!q.chart.vals){
+      const rect=button.getBoundingClientRect();
+      const input=main.querySelector(`.mp-box[data-index="${n}"]`);
+      if(!event.detail){input.focus();return}
+      const step=q.data?1:5;
+      const value=step*Math.round((rect.bottom-event.clientY)/rect.height*q.chart.limit/step);
+      input.value=entry.values[n]=String(Math.max(0,Math.min(q.chart.limit,value)));
+      return changed(entry);
+    }
+    if((act==='move'||act==='reset-dots')&&q.piles){
+      const dir=q.piles[0]>q.piles[1]?1:-1;
+      entry.values[0]=act==='reset-dots'?'':String(Number(entry.values[0])+dir*n);
+      main.querySelector('.mp-box').value=entry.values[0];
+      return changed(entry);
+    }
     if(act==='check') return check(run,q,entry);
     if(act==='method'&&q.sequential) {
       entry.sequential=!entry.sequential;

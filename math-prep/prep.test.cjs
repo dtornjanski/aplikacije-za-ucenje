@@ -65,7 +65,7 @@ function open(saved) {
 }
 function checkBank(E,rounds) {
  const stats=[],fail=[];
- for(let t=0;t<12;t++) {
+ for(let t=0;t<16;t++) {
   const keys=new Set();
   for(let l=0;l<3;l++) {
    let seen=[];
@@ -88,12 +88,12 @@ function checkBank(E,rounds) {
  }
  return {stats,fail:fail.slice(0,12)}
 }
-test('All twelve areas generate distinct, solvable tasks across three levels',()=>{
+test('All sixteen areas generate distinct, solvable tasks across three levels',()=>{
   const results=checkBank(E,60);
   assert.deepEqual(results.fail,[]);
-  const minima=[250,200,150,200,150,100,100,150,100,150,200,100];
+  const minima=[250,200,150,200,150,100,100,150,100,150,200,100,150,150,150,150];
   results.stats.forEach((count,i)=>assert.ok(count>=minima[i]));
-  for(let t=0;t<12;t++) for(let l=0;l<3;l++) for(let v=0;v<E.variants[t];v++){
+  for(let t=0;t<16;t++) for(let l=0;l<3;l++) for(let v=0;v<E.variants[t];v++){
     const q=E.make(t,l,v,113+v);
     assert.ok(!JSON.stringify(q).includes('undefined'));
     const a=E.blank(q);
@@ -124,7 +124,7 @@ test('Exams are balanced. Empty and edited drafts survive reload. Only submissio
     let p=open();
     p.action('level','[data-n="'+level+'"]');p.action('exam');
     assert.equal(p.run().tasks.length,20);
-    assert.deepEqual(E.topics.map((_,t)=>p.run().tasks.filter(q=>q.topic===t).length),[3,1,1,1,1,1,1,2,1,2,4,2]);
+    assert.deepEqual(E.topics.map((_,t)=>p.run().tasks.filter(q=>q.topic===t).length),[2,1,1,1,1,1,1,1,1,2,2,2,1,1,1,1]);
     p.action('overview');assert.equal(p.el('[data-mp="submit"]'),null);p.action('missing');
     p.fill(true);
     p.action('next');p.action('prev');assert.equal(p.el('.mp-box').value,'101');
@@ -153,7 +153,7 @@ test('Exams are balanced. Empty and edited drafts survive reload. Only submissio
 test('Normal entry points, independent feedback, every interactive area and alternate methods',()=>{
   const p=open('bad');
   p.action('level','[data-n="2"]');
-  for(let t=0;t<12;t++) {
+  for(let t=0;t<16;t++) {
     p.action('area');p.action('start-area','[data-n="'+t+'"]');
     for(let j=0;j<10;j++) {
       assert.equal(p.el('header .portal-link').href,'https://test.example/index.html');
@@ -175,4 +175,46 @@ test('Normal entry points, independent feedback, every interactive area and alte
   p.action('menu');p.action('progress');assert.ok(p.el('.mp-breakdown'));
   p.action('menu');p.action('home');p.click('[data-level="easy"]');p.click('[data-topic="0"]');
   assert.ok(p.el('#answer-form'));p.close();
+});
+
+test('Additional practice supports multiple solutions and all four sessions',()=>{
+  for (let l=0;l<3;l++){
+    let p=open();
+    p.action('level','[data-n="'+l+'"]');
+    for(let t=12;t<=15;t++){
+      p.action('extra','[data-n="'+t+'"]');
+      const count=E.variants[t];
+      assert.equal(p.run().tasks.length,count);
+      for(let j=0;j<count;j++){
+        const q=p.current();
+        assert.equal(q.variant,j);
+        const a=E.blank(q);
+        a.values=q.fields.map(f=>String(f.value));
+        if(q.kind==='square'||(q.kind==='cascade'&&q.chain.plus)){
+          a.values[0]=String(+a.values[0]+ +a.values[1]);a.values[1]='0';
+        }
+        if(q.kind==='beads')a.values.push(...a.values.splice(0,2));
+        assert.ok(E.grade(q,a).every(Boolean));
+        if(q.kind==='beads'){
+          a.values[0]=a.values[2];a.values[1]=a.values[3];
+          assert.ok(!E.grade(q,a).every(Boolean));
+        }
+        if(q.kind==='balance'){
+          const direction=q.piles[0]>q.piles[1]?1:-1;
+          for(let z=0;z<q.fields[0].value;z++)p.action('move','[data-n="'+direction+'"]');
+        }else p.fill();
+        if(q.chart&&!q.chart.vals)assert.notEqual(p.el('[data-column]').style.height,'0%');
+        if(q.pict)assert.equal(p.el('[data-dots]').textContent,'●'.repeat(q.fields[0].value)+'○'.repeat(q.fields[1].value));
+        if(j===1){
+          const saved=p.save();p.close();p=open(saved);p.action('extra','[data-n="'+t+'"]');
+        }
+        p.action('check');assert.match(p.el('.mp-message').textContent,/Točno!/);
+        p.action('next');
+      }
+      assert.equal(p.el('.mp-score strong').textContent,count+' / '+count);
+      if(t===15){p.action('again');assert.equal(p.current().topic,t);}
+      p.action('menu');
+    }
+    p.close();
+  }
 });

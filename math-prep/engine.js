@@ -57,10 +57,11 @@ function createMathPrep() {
   const stories = mathStories();
   const topics = ['Zbrajanje i oduzimanje', 'Računanje s tri broja', 'Zagrade', 'Usporedi izraze',
     'Točno ili netočno', 'Brojevni nizovi', 'Računske staze', 'Tablice i nepoznati brojevi',
-    'Matematički pojmovi', 'Kratke priče', 'Priče u više koraka', 'Mozgalice i bojanje'];
+    'Matematički pojmovi', 'Kratke priče', 'Priče u više koraka', 'Mozgalice i bojanje',
+    'Grafikoni i tablice','Logičke mozgalice','Znamenke i zagrade','Priče i usporedbe'];
   const levels = ['Lagani zadaci', 'Teži zadaci', 'Teški zadaci'];
-  const modes = { area: 'Vježbaj po područjima', mix: 'Pomiješaj zadatke', exam: 'Probni test', retry: 'Ponovi pogreške' };
-  const testPlan = [0,0,0,1,2,3,4,5,6,7,7,8,9,9,10,10,10,10,11,11];
+  const modes = { extra: 'Dodatna priprema', area: 'Vježbaj po područjima', mix: 'Pomiješaj zadatke', exam: 'Probni test', retry: 'Ponovi pogreške' };
+  const testPlan = [0,0,1,2,3,4,5,6,7,8,9,9,10,10,11,11,12,13,14,15];
   const artNames = ['Kornjača', 'Leptir', 'Jednorog', 'Dupin', 'Sova', 'Dvorac'];
   const colors = ['Plava', 'Žuta', 'Zelena', 'Ružičasta'];
   function dice(seed) {
@@ -85,10 +86,230 @@ function createMathPrep() {
   const compare = (a,b) => a===b ? '=' : a>b ? '>' : '<';
   const ones = [5,6,7,8,9];
   const fill = (text,a,b,c,d) => text.replace(/@([abcd])/g, (_,k)=>({a,b,c,d})[k]);
+function worksheet(q,rng){
+  const {int,pick,shuffle}=rng;
+  const {topic:t,variant:v,level:l}=q;
+  const easy=l===0, hard=l===2;
+  const set=(title,story,kind='normal')=>Object.assign(q,{title,story,kind});
+  const ask=(label,value,options)=>q.fields.push(options?{label,value,options}:{label,value});
+  const sum=arr=>arr.reduce((a,b)=>a+b,0);
+  const names=shuffle(['Mia','Ema','Luka','Tin','Ana','Ivo','Nika','Jan','Leo','Roko']);
+  const [a,b,c]=names;
+  const maxOf=(labels,nums)=>labels[nums.indexOf(Math.max(...nums))];
+  const minOf=(labels,nums)=>labels[nums.indexOf(Math.min(...nums))];
+  const rank=(labels,nums)=>{
+    ask('Tko ima najviše?',maxOf(labels,nums),labels);
+    ask('Tko ima najmanje?',minOf(labels,nums),labels);
+  };
+  if(t===12){
+    if(v===0){
+      const what=pick(['kestena','bodova','sličica','školjaka','naljepnica']);
+      const labels=names.slice(0,4);
+      const vals=shuffle([5,10,15,20,25,30,35,40]).slice(0,4);
+      const hi=maxOf(labels,vals),lo=minOf(labels,vals);
+      set('Pročitaj grafikon',`Stupci pokazuju koliko ${what} ima svako dijete. Pogledaj brojeve uz grafikon.`);
+      q.chart={labels,vals,limit:40};
+      rank(labels,vals);
+      ask(`Koliko ${what} ima ${a}?`,vals[0]);
+      ask(`Koliko još treba skupiti ${lo} da ima jednako mnogo kao ${hi}?`,Math.max(...vals)-Math.min(...vals));
+      if(!easy)ask(`Koliko zajedno imaju ${a} i ${b}?`,vals[0]+vals[1]);
+      if(hard)ask(`Koliko zajedno imaju ${lo}, ${hi} i ${labels.find(x=>x!==lo&&x!==hi)}?`,Math.min(...vals)+Math.max(...vals)+vals[labels.findIndex(x=>x!==lo&&x!==hi)]);
+      if(hard&&q.fields.at(-1).value>100)q.fields.pop();
+    }else if(v===1){
+      set('Nacrtaj stupce','Izračunaj svaki račun. Dodirni grafikon ili upiši rezultat da obojiš stupac s istim slovom.');
+      const count=[3,5,7][l],limit=[40,60,70][l];
+      const labels='ABCDEFG'.slice(0,count).split('');
+      const targets=shuffle(range(limit/5-1).map(i=>10+i*5)).slice(0,count);
+      q.chart={labels,limit};
+      targets.forEach((n,j)=>{
+        const x=int(2,7),y=int(1,Math.min(x-1,4,n-x-1));
+        const expr=easy?pick([`${n-x} + ${x}`,`${n+x} − ${x}`]):
+          pick([`${n-x+y} + ${x} − ${y}`,`${n+x-y} − (${x} − ${y})`,`(${n+x-y} − ${x}) + ${y}`,`${n+x+y} − (${x} + ${y})`,`${n-x-y} + ${x} + ${y}`]);
+        ask(`${labels[j]} · ${expr}`,n);
+      });
+    }else if(v===2){
+      const item=pick(['šalova','balona','ruksaka','kišobrana','šešira']);
+      const labels=shuffle(['Crveni','Plavi','Zeleni','Žuti']);
+      const diff=int(3,9),x=int(21,29),y=int(31,39),z=int(2,9);
+      const vals=[y,x,x-diff,z];
+      const order=shuffle(range(4));
+      set('Dopuni piktogram',`Pogledaj koliko je prodano ${item}. U označenom retku nedostaju kružići. Prodano je ${diff} manje nego u retku „${labels[1]}”.`);
+      q.pict={labels,vals,order};
+      ask('Koliko je desetica u označenom retku?',Math.floor(vals[2]/10));
+      ask('Koliko je jedinica u istom retku?',vals[2]%10);
+      ask(`Kolika je razlika između redaka „${labels[0]}” i „${labels[3]}”?`,y-z);
+      const choices=order.map(i=>labels[i]);
+      ask('Koja se boja najviše prodavala?',labels[0],choices);
+      ask('Koja se boja najmanje prodavala?',labels[3],choices);
+      if(hard)ask(`Koliko je ukupno u redovima „${labels[1]}” i „${labels[2]}”?`,x+x-diff);
+    }else if(v===3){
+      const n=3+l,labels=names.slice(0,3),unit=pick(['bodova','koraka','skokova','pogodaka']);
+      set('Tko je na prvom mjestu?',`U tablici je broj ${unit} po krugovima. Zbroji svaki redak i odaberi pobjednika.`);
+      const rows=[],totals=[];
+      for(let j=0;j<3;j++){
+        let row;
+        do{row=range(n).map((_,k)=>k===0?int(6,12+8*l):int(0,9))}while(totals.includes(sum(row)));
+        rows.push([labels[j],...row]);totals.push(sum(row));
+        ask(labels[j],sum(row));
+      }
+      q.data={head:['Ime',...range(n).map(i=>`${i+1}.`)],rows};
+      ask('Tko ima najveći zbroj?',maxOf(labels,totals),labels);
+    }else{
+      const labels=shuffle(pick([['Kiflice','Krafne','Buhtle','Pite','Torte'],['Ruže','Tulipani','Ljiljani','Makovi','Irisi'],['Lopte','Kocke','Autići','Lutke','Knjige']]));
+      const first=int(14,24),up=int(3,8),down=int(2,8),more=int(3,8),less=more+int(1,up-1);
+      const vals=[first,first+up,first-down,first+up+more,first+up+more-less];
+      const order=shuffle(range(5));
+      const clues=[first,`${up} više od A`,`${down} manje od A`,`${more} više od B`,`${less} manje od D`];
+      const letters='ABCDE'.split('');
+      if(int(0,1)){
+        [vals[1],vals[2]]=[vals[2],vals[1]];
+        [clues[1],clues[2]]=[clues[2],clues[1]];
+        clues[3]=more+' više od C';
+      }
+      if(int(0,1)){
+        [vals[3],vals[4]]=[vals[4],vals[3]];
+        clues[4]=clues[3];clues[3]=less+' manje od E';
+      }
+      set('Iz tablice u grafikon','Svako slovo označava jednu vrstu. Prati upute u tablici. Upiši količine da nacrtaš stupce.');
+      q.data={head:['Vrsta','Količina'],rows:letters.map((x,j)=>[x+' · '+labels[j],clues[j]])};
+      q.chart={labels:letters,limit:40};
+      labels.forEach((x,j)=>ask(letters[j]+' · '+x,vals[j]));
+      const choices=order.map(i=>labels[i]);
+      ask('Čega ima najviše?',maxOf(labels,vals),choices);
+      ask('Čega ima najmanje?',minOf(labels,vals),choices);
+      if(!easy)ask('Koliko je ukupno u D i E?',vals[3]+vals[4]);
+      if(hard)ask('Koliko bi bilo u D kad dodamo još 30?',vals[3]+30);
+    }
+  }else if(t===13){
+    if(v===0){
+      const x=int(10,35+15*l),y=int(2,9),left=int(5,12+4*l);
+      set('Kvadrat sa zbrojem','Dopuni prazna polja. Zbroj sva četiri broja mora biti jednak broju u krugu. Možeš upisati i nulu.','square');
+      q.square={x,y,goal:x+y+left,flip:int(0,1)};
+      ask('Prvo prazno polje',2);ask('Drugo prazno polje',left-2);
+    }else if(v===1){
+      const x=int(19,35+l*21),y=int(3,9),z=int(2,9),plus=!!int(0,1);
+      const mid=x+(plus?y:-y),last=mid+(plus?-z:z);
+      set('Poveži dva računa','Dopuni račune. Rezultat prvog računa postaje prvi broj drugog računa.','cascade');
+      q.chain={x,mid,last,plus};
+      if(plus){ask('Prvi broj',x);ask('Drugi broj',y)}
+      else{ask('Broj koji oduzimaš',y);ask('Rezultat prvog računa',mid)}
+      ask('Broj u drugom računu',z);
+    }else if(v===2){
+      const x=int(4,8+3*l),d=int(1,3+2*l);
+      const piles=shuffle([x,x+2*d]);
+      set('Izjednači kružiće','Premjesti kružiće tako da ih u oba okvira bude jednako. Koliko ih treba premjestiti?','balance');
+      q.piles=piles;
+      ask('Broj premještenih kružića',d);
+    }else if(v===3){
+      const [s,m,n,h,o,k]=pick([['★','●','▲','♥','◆','■'],['🍁','🍀','🌼','🌿','🌷','🍂'],['🐠','🐙','🐚','🐬','🦀','🐢']]);
+      const x=int(19,46),y=int(2,6),z=int(7,9),w=int(4,9),u=int(15,30),b=int(5,9);
+      q.legend=[[s,x],[m,y],[n,z],[h,w],[o,u],[k,b]];
+      set('Tajni znakovi','Svaki znak predstavlja broj. Izračunaj vrijednost svakog izraza.');
+      ask(`${s} + ${n}`,x+z);
+      ask(`${k} + ${h} − ${m}`,b+w-y);
+      ask(`${o} + ${m} + ${h}`,u+y+w);
+      if(!easy)ask(`${s} + (${n} + ${h}) − ${m}`,x+z+w-y);
+      if(hard)ask(`${s} − (${n} − ${m}) + ${k}`,x-z+y+b);
+    }else if(v===4){
+      const step=int(2,5+l),n=[6,8,12][l],up=easy||!!int(0,1),start=int(1,100-n*step);
+      q.snake=up?start:start+n*step;
+      set('Prati strelice',`Svaki sljedeći broj je za ${step} ${up?'veći':'manji'} od prethodnog. Na kraju retka promijeni smjer.`,'snake');
+      range(n).forEach(i=>ask(`${i+2}. broj`,q.snake+(i+1)*step*(up?1:-1)));
+    }else{
+      const n=[3,4,5][l],routes=[],totals=[];
+      for(let j=0;j<3;j++){
+        let path;
+        do{path=range(n).map(()=>int(1,6))}while(totals.includes(sum(path)));
+        routes.push(path);totals.push(sum(path));
+      }
+      const time=pick(totals),letters=['A','B','C'];
+      set('Put do škole',`Na svakom dijelu puta piše koliko minuta traje hodanje. Odaberi put koji traje točno ${time} min.`);
+      q.routes=routes;
+      letters.forEach((x,j)=>ask('Put '+x+' · minute',totals[j]));
+      ask('Kojim putem ideš?',letters[totals.indexOf(time)],letters);
+    }
+  }
+    if(t===14){
+    if(v===0){
+      const ds=shuffle(range(8).map(i=>i+1)).slice(0,4);
+      const [x,y,z,w]=ds.slice().sort((a,b)=>a-b);
+      const min=10*x+y,max=10*w+z;
+      q.beads=ds;
+      set('Najveći i najmanji broj','Sastavi dva dvoznamenkasta broja. Unutar jednog broja ne smiješ ponoviti znamenku.');
+      ask('Najveći broj',max);
+      ask('Najmanji broj',min);
+      ask('Najvećem broju dodaj najveću zadanu znamenku.',max+w);
+      if(!easy)ask('Najmanjem broju dodaj obje znamenke koje nisi upotrijebila u njemu.',min+z+w);
+      if(hard)ask('Od najvećeg broja oduzmi najmanju zadanu znamenku.',max-x);
+    }else if(v===1){
+      const ds=shuffle(range(8).map(i=>i+1)).slice(0,easy?2:3);
+      q.beads=ds;
+      q.allowRepeat=easy||hard;
+      set('Ogrlica brojeva',`Sastavi sve dvoznamenkaste brojeve od ovih znamenaka. ${q.allowRepeat?'Istu znamenku možeš upotrijebiti dvaput.':'U istom broju ne ponavljaj znamenku.'} Redoslijed brojeva biraj sama. Svakom broju dodaj najveći jednoznamenkasti broj.`,'beads');
+      for(const x of ds)for(const y of ds)if(x!==y||q.allowRepeat){
+        const n=x*10+y;
+        ask('Broj na ogrlici',n);ask('Nakon povećanja',n+9);
+      }
+    }else if(v===2){
+      const x=int(2,8),y=int(1,9),n=x*10+y;
+      const tens=['','','dvije','tri','četiri','pet','šest','sedam','osam'];
+      const ones=['','jednu jedinicu','dvije jedinice','tri jedinice','četiri jedinice','pet jedinica','šest jedinica','sedam jedinica','osam jedinica','devet jedinica'];
+      const plus=!!int(0,1);
+      set('Desetice i jedinice',`Broj ima ${tens[x]} ${x<=4?'desetice':'desetica'} i ${ones[y]}. ${plus?'Dodaj mu':'Oduzmi od njega'} najveći jednoznamenkasti broj.`);
+      ask('Zamišljeni broj',n);ask('Rezultat',n+(plus?9:-9));
+    }else{
+      const x=v===4?int(2,7)*10:int(20,68);
+      const y=int(4,9),z=int(2,y-1),d=pick(range(6).map(i=>i+1).filter(i=>9-i!==y));
+      const configs=[
+        [`Od zbroja brojeva ${x} i ${y} oduzmi ${z}.`,[`(${x} + ${y}) − ${z}`,`${x} − (${y} + ${z})`,`(${x} − ${y}) + ${z}`],x+y-z],
+        [`Razlici brojeva ${x} i ${y} dodaj broj koji je za ${d} manji od 9.`,[`(${x} − ${y}) + (9 − ${d})`,`(${x} + ${y}) − (9 − ${d})`,`(${x} + ${y}) + (9 − ${d})`],x-y+9-d],
+        [`Broju koji ima ${x/10} ${x<50?'desetice':'desetica'} i 0 jedinica dodaj zbroj brojeva ${y} i ${z}.`,[`${x} + (${y} + ${z})`,`${x} − (${y} + ${z})`,`${x} + (${y} − ${z})`],x+y+z]
+      ];
+      const [story,options,value]=configs[v===3?0:v===4?2:1];
+      set('Odaberi račun sa zagradama',story);
+      ask('Koji račun opisuje zadatak?',options[0],shuffle(options));
+      ask('Rezultat',value);
+    }
+  }else if(t===15){
+    if(v===0){
+      const x=int(10,30+l*9),y=int(4,9),change=pick([0,0,-2,3]),u=y+change;
+      const unit=pick(['bodova','pogodaka','koševa','skokova']);
+      set('Dva kruga natjecanja',`U prvom krugu ${a} ima ${x}, a ${b} ${u}. U drugom krugu ${a} ima ${y}, a ${b} ${x}. Zbroji rezultate iz oba kruga.`);
+      q.story=`Na natjecanju se broje ${unit==='bodova'?'bodovi':unit==='pogodaka'?'pogoci':unit==='koševa'?'koševi':'skokovi'}. `+q.story;
+      ask(`${a} · ukupno`,x+y);ask(`${b} · ukupno`,u+x);
+      ask('Tko ima više?',change===0?'Jednako':change>0?b:a,[a,b,'Jednako']);
+    }else if(v===1){
+      const x=int(4,7+3*l),d=int(2,6),y=x+d,total=x+y,z=total+pick([-4,-2,0,2,4].filter(i=>(2*total+i)%10===0||(2*total+i)%10>4));
+      const what=pick(['sličica','školjaka','kestena','bodova','klikera']);
+      set('Tko ima više?',`${a}, ${b} i ${c} zajedno imaju ${total+z} ${what}. ${a} ima ${x}, a ${b} ima ${d} više. Sve ostalo ima ${c}.`);
+      ask(`Koliko ima ${b}?`,y);
+      ask(`Koliko zajedno imaju ${a} i ${b}?`,total);
+      ask(`Koliko ima ${c}?`,z);
+      ask(`Usporedi koliko ima ${c} s onim što zajedno imaju ${a} i ${b}.`,z===total?'Jednako':z>total?'Više':'Manje',['Više','Jednako','Manje']);
+    }else if(v===2){
+      const items=pick([['kokoši','pilića','pataka'],['krafni','kiflica','buhtli'],['lopti','lutaka','slagalica'],['ruža','tulipana','ljiljana']]);
+      const ns=[pick(range(13+9*l).map(i=>20+i).filter(x=>x%10===0||x%10>=5)),int(7,18),int(8,19)],sold=ns.map(n=>int(2,Math.min(n-1,5+l*3)));
+      const left=ns.map((x,j)=>x-sold[j]);
+      set('Što je ostalo?',`Na sajmu je bilo ${ns[0]} ${items[0]}, ${ns[1]} ${items[1]} i ${ns[2]} ${items[2]}. Prodano je ${sold[0]} iz prve skupine, ${sold[1]} iz druge i ${sold[2]} iz treće.`);
+      items.forEach((s,j)=>ask(`Koliko je ostalo ${s}?`,left[j]));
+      ask('Koliko je ukupno ostalo?',sum(left));
+    }else{
+      const name=pick(['Lana','Ema','Ana','Mia','Nika']);
+      const obj=pick(['sličice','naljepnice','školjke','razglednice']);
+      const ns=range(3+l).map(()=>int(2,7+l));
+      const x=sum(ns)+int(6,23+10*l);
+      set('Darovi za prijatelje',`${name} skuplja ${obj}. U zbirci ih ima ${x}. Bratu je dala ${ns[0]}, sestri ${ns[1]}, a prijatelju ${ns[2]}.${easy?'':` Zatim je učiteljici dala još ${ns[3]}.`}${hard?` Na kraju je izgubila ${ns[4]}.`:''}`);
+      ask('Koliko je ukupno poklonila?',sum(ns.slice(0,4)));
+      ask('Koliko joj je ostalo na kraju?',x-sum(ns));
+    }
+  }
+  return q;
+}
   function make(topic,level,variant,seed) {
     const {int,pick,shuffle}=dice(seed);
     const v=variant, easy=level===0, hard=level===2;
     const q={topic,level,variant,seed,kind:'normal',title:topics[topic],story:'',fields:[]};
+    if(topic>=12) return worksheet(q,{int,pick,shuffle});
     const add=(...fields)=>q.fields.push(...fields);
     function sumStep(label,a,op,b) {
       const value=op==='+' ? a+b : a-b;
@@ -384,18 +605,20 @@ function createMathPrep() {
 
     return q;
   }
-  const variants = [12,8,6,12,12,6,8,6,9,20,28,8];
+  const variants = [12,8,6,12,12,6,8,6,9,20,28,8,5,6,6,4];
   function signature(q) {
-    return JSON.stringify([q.title,q.story,q.fields.map(f=>f.label),q.sequence,q.compare,q.path,q.table,q.grid,q.palette]);
+    return JSON.stringify([q.title,q.story,q.fields.map(f=>f.label),q.sequence,q.compare,q.path,q.table,q.grid,q.palette,q.topic>=12?[q.chart,q.data,q.pict,q.legend,q.routes,q.beads,q.snake,q.square,q.chain,q.piles]:null]);
   }
   function generate(mode,level,topic,seed,repeats=[],avoid=[]) {
     const {int,shuffle}=dice(seed);
     let list;
     if(mode==='exam') list=testPlan;
-    else if(mode==='mix') list=shuffle([...range(12),9,10,10]);
+    else if(mode==='mix') list=shuffle([...range(12),...shuffle([12,13,14,15]).slice(0,3)]);
+    else if(mode==='extra') list=Array(variants[topic]).fill(topic);
     else if(mode==='area') list=Array(10).fill(topic);
     else list=repeats.map(x=>x.topic);
     const decks=variants.map((n,t)=>{
+      if(t>=12&&mode==='extra') return range(n);
       if(t===10) {
         const families=[[0,1,2,3,4,5,6,7],[8,9,10,11,12,13,14,15],[16,17,18,19,23,24],[20,21,22],[25,26,27]].map(a=>shuffle(a));
         const first=shuffle(families.map(group=>group.pop()));
@@ -411,11 +634,13 @@ function createMathPrep() {
       let variant=fixed?fixed.variant:decks[t].shift();
       let q;
       for(let attempt=0;attempt<200;attempt++){
-        if(attempt===100 && !fixed) variant=(variant+1)%variants[t];
+        if(attempt===100 && !fixed && mode!=='extra') variant=(variant+1)%variants[t];
         if(attempt===150) {
           // A small family can exhaust all its combinations. Keep the current round unique.
           for(const old of avoid.slice(0,-10)) if(!inRound.has(old)) used.delete(old);
         }
+        if(attempt===180&&!fixed){for(const key of avoid)if(!inRound.has(key))used.delete(key);}
+        if(attempt>=190&&!fixed&&mode!=='extra') variant=(variant+1)%variants[t];
         q=make(t,taskLevel,variant,int(1,0x7fffffff));
         const key=signature(q);
         if(!used.has(key)) {
@@ -440,6 +665,23 @@ function createMathPrep() {
     return Number(value)===field.value;
   }
   function grade(q,attempt) {
+    const nums=attempt.values.map(Number);
+    const valid=attempt.values.map((x,i)=>/^\d{1,3}$/.test(x)&&nums[i]<=100);
+    if(q.kind==='square'){
+      const {x,y,goal}=q.square;
+      return valid.map(()=>valid.every(Boolean)&&x+y+nums[0]+nums[1]===goal);
+    }
+    if(q.kind==='cascade'&&q.chain.plus){
+      const sumOK=valid[0]&&valid[1]&&nums[0]+nums[1]===q.chain.mid;
+      return [sumOK,sumOK,valid[2]&&nums[2]===q.fields[2].value];
+    }
+    if(q.kind==='beads'){
+      const used=nums.filter((_,i)=>!(i%2));
+      return nums.map((n,j)=>{
+        if(j%2)return valid[j]&&valid[j-1]&&n===nums[j-1]+9;
+        return valid[j]&&q.fields.some((f,k)=>!(k%2)&&f.value===n)&&used.indexOf(n)===j/2;
+      });
+    }
     const fields=attempt.sequential&&q.sequential?q.sequential:q.fields;
     const correct=fields.map((field,i)=>scoreField(field,attempt.values[i]));
     if(q.grid) {
